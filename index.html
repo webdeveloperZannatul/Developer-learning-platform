@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hewn — Don't Just Learn Code. Build Real Software.</title>
+<meta name="description" content="Hewn is a hands-on developer learning platform. Learn programming by building real tools from scratch — starting with your own Git-like version control system, guided by automated tests.">
+<meta name="keywords" content="learn to code, build your own git, programming projects, developer learning platform, software engineering">
+<meta name="theme-color" content="#0B0F14">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hewn — Don't Just Learn Code. Build Real Software.">
+<meta property="og:description" content="Rebuild the tools you use every day — starting with Git — from an empty file to a tested, working program.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121923'/%3E%3Cpath d='M10 9v14M10 16h8a4 4 0 0 0 4-4V9' fill='none' stroke='%2335E0C1' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ==========================================================================
+   1. DESIGN TOKENS
+   ========================================================================== */
+:root{
+  /* Color */
+  --c-bg:#0B0F14; --c-surface-1:#121923; --c-surface-2:#18212D; --c-surface-3:#1E2A39;
+  --c-border:#273444; --c-border-strong:#3A4B61;
+  --c-text:#F1F5F9; --c-muted:#94A3B8; --c-faint:#64748B;
+  --c-teal:#35E0C1; --c-teal-hover:#5BEBD0; --c-teal-active:#2BC9AC; --c-on-teal:#04130F;
+  --c-blue:#60A5FA; --c-danger:#F87171; --c-warn:#FBBF24;
+  --c-teal-08:rgba(53,224,193,.08); --c-teal-16:rgba(53,224,193,.16); --c-teal-32:rgba(53,224,193,.32);
+  --c-blue-12:rgba(96,165,250,.12); --c-grid:rgba(148,163,184,.07);
+  --g-brand:linear-gradient(90deg,var(--c-teal),var(--c-blue));
+  /* Typography */
+  --font-sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --fs-xs:.75rem; --fs-sm:.875rem; --fs-base:1rem; --fs-lg:1.125rem;
+  --fs-h3:clamp(1.125rem,1rem + .4vw,1.3125rem);
+  --fs-h2:clamp(1.875rem,1.3rem + 2.2vw,2.875rem);
+  --fs-h1:clamp(2.5rem,1.5rem + 4vw,4.25rem);
+  /* Spacing — 8px system */
+  --sp-05:4px; --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-5:40px; --sp-6:48px; --sp-8:64px; --sp-10:80px; --sp-12:96px;
+  --section-y:clamp(64px,9vw,120px);
+  /* Radius */
+  --r-xs:4px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-full:999px;
+  /* Shadow */
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:0 8px 24px -8px rgba(0,0,0,.55);
+  --shadow-lg:0 24px 64px -16px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.02);
+  --shadow-glow:0 0 0 1px var(--c-teal-32),0 8px 32px -8px rgba(53,224,193,.45);
+  /* Widths */
+  --w-container:1200px; --w-prose:640px; --header-h:72px;
+  /* Motion */
+  --t-fast:150ms; --t-base:250ms; --t-slow:600ms; --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* ==========================================================================
+   2. BASE
+   ========================================================================== */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--header-h) + 16px)}
+body{margin:0;min-width:320px;background:var(--c-bg);color:var(--c-text);font-family:var(--font-sans);font-size:var(--fs-base);line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+main{overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol,figure,blockquote,pre{margin:0}
+ul,ol{padding:0;list-style:none}
+h1,h2,h3{line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:var(--fs-h2);font-weight:700}
+h3{font-size:var(--fs-h3);font-weight:600;letter-spacing:-.01em;line-height:1.3}
+a{color:inherit}
+img,svg{display:block;max-width:100%}
+button,input{font:inherit;color:inherit}
+code,kbd{font-family:var(--font-mono);font-size:.9em}
+::selection{background:var(--c-teal-32);color:var(--c-text)}
+:focus-visible{outline:2px solid var(--c-teal);outline-offset:3px;border-radius:var(--r-xs)}
+[tabindex="-1"]:focus{outline:none}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip-link{position:fixed;top:8px;left:8px;z-index:100;padding:12px 16px;border-radius:var(--r-sm);background:var(--c-teal);color:var(--c-on-teal);font-weight:600;text-decoration:none;transform:translateY(-200%);transition:transform var(--t-fast)}
+.skip-link:focus{transform:none}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ==========================================================================
+   3. LAYOUT
+   ========================================================================== */
+.container{width:min(100% - 32px,var(--w-container));margin-inline:auto}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--sp-3)}
+.grid>*{grid-column:1/-1;min-width:0}
+@media (min-width:640px){.container{width:min(100% - 48px,var(--w-container))}.sm-6{grid-column:span 6}}
+@media (min-width:900px){.md-4{grid-column:span 4}.md-6{grid-column:span 6}}
+@media (min-width:1100px){.lg-3{grid-column:span 3}.lg-4{grid-column:span 4}.lg-5{grid-column:span 5}.lg-7{grid-column:span 7}.lg-8{grid-column:span 8}.grid--wide{gap:var(--sp-6)}}
+.section{position:relative;padding-block:var(--section-y)}
+.section--band{background:linear-gradient(180deg,rgba(18,25,35,.75),rgba(18,25,35,.25));border-block:1px solid var(--c-border)}
+.section-head{max-width:var(--w-prose);margin-bottom:var(--sp-6)}
+.section-head p:not(.eyebrow){margin-top:var(--sp-2);color:var(--c-muted);font-size:var(--fs-lg)}
+.eyebrow{margin-bottom:var(--sp-2);font:500 var(--fs-xs)/1.4 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--c-teal)}
+.eyebrow::before{content:"// ";color:var(--c-faint)}
+.text-gradient{background:var(--g-brand);-webkit-background-clip:text;background-clip:text;color:transparent}
+.muted{color:var(--c-muted)}
+
+/* ==========================================================================
+   4. COMPONENTS
+   ========================================================================== */
+/* Icons */
+.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.icon--fill{fill:currentColor;stroke:none}
+.icon--sm{width:16px;height:16px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-1);min-height:48px;padding:0 20px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-surface-2);color:var(--c-text);font-weight:600;font-size:.9375rem;line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform var(--t-fast) var(--ease),background-color var(--t-fast),border-color var(--t-fast),box-shadow var(--t-base),color var(--t-fast)}
+.btn .icon{transition:transform var(--t-base) var(--ease)}
+.btn:hover:not(:disabled){background:var(--c-surface-3);border-color:var(--c-border-strong);transform:translateY(-1px)}
+.btn:hover:not(:disabled) .icon--move{transform:translateX(3px)}
+.btn:active:not(:disabled){transform:translateY(0) scale(.98)}
+.btn:focus-visible{outline:2px solid var(--c-teal);outline-offset:3px;border-radius:var(--r-sm)}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn--primary{background:var(--c-teal);border-color:transparent;color:var(--c-on-teal);box-shadow:0 0 0 1px var(--c-teal-32),0 8px 24px -10px rgba(53,224,193,.6)}
+.btn--primary:hover:not(:disabled){background:var(--c-teal-hover);border-color:transparent;box-shadow:var(--shadow-glow)}
+.btn--primary:active:not(:disabled){background:var(--c-teal-active)}
+.btn--ghost{background:transparent;border-color:transparent;color:var(--c-muted)}
+.btn--ghost:hover:not(:disabled){background:rgba(148,163,184,.08);border-color:transparent;color:var(--c-text)}
+.btn--sm{min-height:40px;padding:0 16px;font-size:var(--fs-sm)}
+.btn--lg{min-height:56px;padding:0 28px;font-size:var(--fs-base)}
+.btn--block{width:100%}
+.icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:transparent;color:var(--c-muted);text-decoration:none;cursor:pointer;transition:color var(--t-fast),border-color var(--t-fast),background-color var(--t-fast),transform var(--t-fast)}
+.icon-btn:hover{color:var(--c-text);border-color:var(--c-border-strong);background:var(--c-surface-2)}
+.icon-btn:active{transform:scale(.94)}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border:1px solid var(--c-border);border-radius:var(--r-full);background:var(--c-surface-2);color:var(--c-muted);font-size:var(--fs-xs);font-weight:600;line-height:1;white-space:nowrap}
+.badge--teal{border-color:var(--c-teal-32);background:var(--c-teal-08);color:var(--c-teal)}
+.badge--blue{border-color:rgba(96,165,250,.32);background:var(--c-blue-12);color:var(--c-blue)}
+.badge--warn{border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.08);color:var(--c-warn)}
+
+/* Cards */
+.card{position:relative;display:flex;flex-direction:column;padding:var(--sp-3);border:1px solid var(--c-border);border-radius:var(--r-lg);background:linear-gradient(180deg,var(--c-surface-1),rgba(18,25,35,.6));transition:transform var(--t-base) var(--ease),border-color var(--t-base),box-shadow var(--t-base)}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(53,224,193,.09),transparent 70%);opacity:0;transition:opacity var(--t-base);pointer-events:none}
+.card--interactive:hover,.card--interactive:focus-within{transform:translateY(-4px);border-color:var(--c-teal-32);box-shadow:var(--shadow-md)}
+.card--interactive:hover::before{opacity:1}
+.card--interactive:active{transform:translateY(-2px)}
+
+/* Inputs */
+.field{display:grid;gap:var(--sp-1);text-align:left}
+.field__label{font-size:var(--fs-sm);font-weight:500}
+.input{width:100%;min-height:48px;padding:0 16px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-bg);color:var(--c-text);font-size:var(--fs-base);transition:border-color var(--t-fast),box-shadow var(--t-fast),background-color var(--t-fast)}
+.input::placeholder{color:var(--c-faint)}
+.input:hover:not(:disabled){border-color:var(--c-border-strong)}
+.input:focus{outline:none;border-color:var(--c-teal);box-shadow:0 0 0 3px var(--c-teal-16)}
+.input:disabled{opacity:.5;cursor:not-allowed}
+.input[aria-invalid="true"]{border-color:var(--c-danger);box-shadow:0 0 0 3px rgba(248,113,113,.16)}
+.field__error{color:var(--c-danger);font-size:var(--fs-sm)}
+.field__ok{color:var(--c-teal);font-size:var(--fs-sm)}
+
+/* Window / terminal panels */
+.window{border:1px solid var(--c-border);border-radius:var(--r-md);background:var(--c-surface-1);box-shadow:var(--shadow-lg);overflow:hidden}
+.window__bar{display:flex;align-items:center;gap:var(--sp-2);min-height:40px;padding:0 var(--sp-2);border-bottom:1px solid var(--c-border);background:var(--c-surface-2)}
+.window__dots{display:flex;gap:var(--sp-1);flex:none}
+.window__dots i{width:10px;height:10px;border-radius:50%;background:var(--c-border-strong)}
+.window__title{font:500 var(--fs-xs)/1 var(--font-mono);color:var(--c-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.window__tabs{display:flex;align-self:stretch;min-width:0;overflow-x:auto;scrollbar-width:none}
+.window__tabs::-webkit-scrollbar{display:none}
+.tab{display:inline-flex;align-items:center;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--c-faint);font:500 var(--fs-xs)/1 var(--font-mono);white-space:nowrap;cursor:pointer;transition:color var(--t-fast),border-color var(--t-fast),background-color var(--t-fast)}
+span.tab{cursor:default}
+button.tab:hover{color:var(--c-text);background:rgba(148,163,184,.06)}
+.tab.is-active,.tab[aria-selected="true"]{color:var(--c-text);border-bottom-color:var(--c-teal);background:var(--c-surface-1)}
+.tab:focus-visible{outline-offset:-2px}
+
+.code{padding:var(--sp-2) 0;font:13px/1.7 var(--font-mono);color:#CBD5E1;overflow-x:auto;tab-size:4;counter-reset:ln}
+.code code{display:block;min-width:max-content;font-size:inherit}
+.code .line{display:block;padding-right:var(--sp-2);white-space:pre}
+.code .line::before{counter-increment:ln;content:counter(ln);display:inline-block;width:44px;padding-right:var(--sp-2);text-align:right;color:#475569;user-select:none}
+.code .line.is-hl{background:linear-gradient(90deg,var(--c-teal-08),transparent);box-shadow:inset 2px 0 0 var(--c-teal)}
+.tok-k{color:var(--c-blue)}.tok-s{color:#5EEAD4}.tok-f{color:#A5B4FC}.tok-n{color:var(--c-warn)}.tok-c{color:var(--c-faint);font-style:italic}
+
+.term{font:13px/1.7 var(--font-mono);color:#CBD5E1}
+.term__line{min-height:1.7em;white-space:pre-wrap;overflow-wrap:anywhere}
+.term__prompt{color:var(--c-teal);user-select:none}
+.term__cmd{color:var(--c-text)}
+.is-ok{color:var(--c-teal)}.is-err{color:var(--c-danger)}.is-warn{color:var(--c-warn)}.is-muted{color:var(--c-muted)}
+.cursor{display:inline-block;width:8px;height:1.1em;margin-left:2px;vertical-align:text-bottom;background:var(--c-teal);animation:blink 1.1s steps(1) infinite}
+
+/* Progress */
+.progress{height:6px;border-radius:var(--r-full);background:var(--c-surface-3);overflow:hidden}
+.progress__fill{display:block;height:100%;width:var(--v,0%);border-radius:inherit;background:var(--g-brand);transition:width var(--t-slow) var(--ease)}
+.meter{display:inline-flex;gap:3px;align-items:flex-end}
+.meter i{width:4px;border-radius:2px;background:var(--c-border-strong)}
+.meter i:nth-child(1){height:6px}.meter i:nth-child(2){height:9px}.meter i:nth-child(3){height:12px}.meter i:nth-child(4){height:15px}.meter i:nth-child(5){height:18px}
+.meter i.on{background:var(--c-teal)}
+
+/* Reveal on scroll */
+.js [data-reveal]{opacity:0;transform:translateY(20px);transition:opacity var(--t-slow) var(--ease),transform var(--t-slow) var(--ease);transition-delay:calc(var(--d,0) * 90ms)}
+.js [data-reveal].is-visible{opacity:1;transform:none}
+
+/* ==========================================================================
+   5. HEADER
+   ========================================================================== */
+.site-header{position:sticky;top:0;z-index:50;border-bottom:1px solid transparent;background:rgba(11,15,20,.72);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);transition:border-color var(--t-base),background-color var(--t-base)}
+.site-header.is-scrolled{border-bottom-color:var(--c-border);background:rgba(11,15,20,.88)}
+.site-header__inner{display:flex;align-items:center;flex-wrap:wrap;min-height:var(--header-h)}
+.logo{display:inline-flex;align-items:center;gap:10px;font:700 1.25rem/1 var(--font-mono);letter-spacing:-.03em;text-decoration:none;color:var(--c-text)}
+.logo__mark{width:28px;height:28px}
+.logo__cursor{color:var(--c-teal);animation:blink 1.4s steps(1) infinite}
+.site-nav{display:flex;align-items:center;flex:1;margin-left:var(--sp-5)}
+.site-nav__list{display:flex;gap:var(--sp-05)}
+.nav-link{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:var(--r-sm);color:var(--c-muted);font-size:var(--fs-sm);font-weight:500;text-decoration:none;transition:color var(--t-fast),background-color var(--t-fast)}
+.nav-link:hover{color:var(--c-text);background:rgba(148,163,184,.08)}
+.nav-link:active{background:rgba(148,163,184,.14)}
+.nav-link.is-active{color:var(--c-text)}
+.nav-link.is-active::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:2px;background:var(--c-teal)}
+.site-nav__actions{display:flex;align-items:center;gap:var(--sp-1);margin-left:auto}
+.nav-toggle{display:none;margin-left:auto}
+.nav-toggle .i-close,.nav-toggle[aria-expanded="true"] .i-menu{display:none}
+.nav-toggle[aria-expanded="true"] .i-close{display:block}
+@media (max-width:959px){
+  .nav-toggle{display:inline-grid}
+  .site-nav{flex-direction:column;align-items:stretch;flex-basis:100%;margin:0;padding:var(--sp-1) 0 var(--sp-3)}
+  .js .site-nav{position:absolute;top:100%;left:0;right:0;padding:var(--sp-2) max(16px,calc((100% - var(--w-container)) / 2)) var(--sp-3);border-bottom:1px solid var(--c-border);background:rgba(11,15,20,.98);box-shadow:var(--shadow-lg);visibility:hidden;opacity:0;transform:translateY(-8px);transition:opacity var(--t-base),transform var(--t-base) var(--ease),visibility var(--t-base)}
+  .js .site-nav.is-open{visibility:visible;opacity:1;transform:none}
+  .site-nav__list{flex-direction:column}
+  .nav-link{min-height:48px;font-size:var(--fs-base)}
+  .nav-link.is-active::after{left:0;right:auto;top:14px;bottom:14px;width:2px;height:auto}
+  .site-nav__actions{flex-direction:column;align-items:stretch;margin:var(--sp-2) 0 0;padding-top:var(--sp-2);border-top:1px solid var(--c-border)}
+  .site-nav__actions .btn{min-height:48px}
+}
+
+/* ==========================================================================
+   6. HERO
+   ========================================================================== */
+.hero{position:relative;padding-block:clamp(48px,7vw,96px) clamp(56px,8vw,104px);overflow:hidden}
+.hero__bg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(640px 420px at 80% 28%,rgba(53,224,193,.13),transparent 70%),radial-gradient(520px 380px at 8% 0%,rgba(96,165,250,.12),transparent 70%)}
+.hero__bg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--c-grid) 1px,transparent 1px),linear-gradient(90deg,var(--c-) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 25%,#000 25%,transparent 78%);mask-image:radial-gradient(ellipse 85% 75% at 50% 25%,#000 25%,transparent 78%)}
+.hero .grid{position:relative;align-items:center;row-gap:var(--sp-8)}
+.hero__copy>*{animation:rise .8s var(--ease) both}
+.hero__copy>*:nth-child(2){animation-delay:.08s}.hero__copy>*:nth-child(3){animation-delay:.16s}.hero__copy>*:nth-child(4){animation-delay:.24s}.hero__copy>*:nth-child(5){animation-delay:.32s}
+.pill{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:4px 14px 4px 4px;border:1px solid var(--c-border);border-radius:var(--r-full);background:rgba(18,25,35,.8);color:var(--c-muted);font-size:var(--fs-sm);text-decoration:none;transition:border-color var(--t-fast),color var(--t-fast)}
+.pill:hover{border-color:var(--c-teal-32);color:var(--c-text)}
+.pill span:last-of-type{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero__title{margin-top:var(--sp-3);font-size:var(--fs-h1);font-weight:800;letter-spacing:-.035em;line-height:1.04}
+.hero__title span{display:block}
+.hero__lead{max-width:520px;margin-top:var(--sp-3);color:var(--c-muted);font-size:clamp(1rem,.95rem + .35vw,1.1875rem)}
+.hero__actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-4)}
+.hero__meta{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-3);margin-top:var(--sp-4);color:var(--c-muted);font-size:var(--fs-sm)}
+.hero__meta li{display:flex;align-items:center;gap:var(--sp-1)}
+.hero__meta .icon{color:var(--c-teal)}
+@media (max-width:479px){.hero__actions .btn{flex:1 1 100%}}
+
+.workspace{position:relative;animation:rise 1s .2s var(--ease) both}
+.workspace::before{content:"";position:absolute;inset:8% 4% 0;background:radial-gradient(closest-side,rgba(53,224,193,.18),transparent);filter:blur(40px);pointer-events:none}
+.workspace .window{position:relative}
+.editor{display:grid;grid-template-columns:minmax(0,1fr)}
+.editor__tree{display:none;padding:var(--sp-2) var(--sp-1);border-right:1px solid var(--c-border);font:12px/2 var(--font-mono);color:var(--c-faint)}
+.editor__tree li{padding:0 var(--sp-1);border-radius:var(--r-xs);white-space:nowrap}
+.editor__tree .d1{padding-left:20px}.editor__tree .d2{padding-left:32px}
+.editor__tree .is-open{color:var(--c-muted)}
+.editor__tree .is-active{background:var(--c-teal-08);color:var(--c-teal)}
+.editor__status{display:flex;justify-content:space-between;gap:var(--sp-2);padding:6px var(--sp-2);border-top:1px solid var(--c-border);background:var(--c-surface-2);font:11px/1.5 var(--font-mono);color:var(--c-faint);white-space:nowrap;overflow:hidden}
+.editor__status span{display:inline-flex;align-items:center;gap:6px}
+.editor__status b{font-weight:500;color:var(--c-teal)}
+.editor__status div{display:flex;gap:var(--sp-2)}
+.hero-term{margin-top:var(--sp-2)}
+.hero-term .term{height:192px;padding:var(--sp-2);overflow:hidden}
+.float-card{position:relative;margin-top:var(--sp-2);padding:var(--sp-2);border:1px solid var(--c-border);border-radius:var(--r-md);background:rgba(24,33,45,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:var(--shadow-md)}
+.float-card__label{font:500 11px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c-teal)}
+.float-card__title{margin:var(--sp-1) 0 12px;font-size:var(--fs-sm);font-weight:600}
+.float-card__meta{display:flex;justify-content:space-between;margin-top:var(--sp-1);font:11px/1.5 var(--font-mono);color:var(--c-muted)}
+.float-chip{display:none}
+@media (min-width:560px){.editor{grid-template-columns:168px minmax(0,1fr)}.editor__tree{display:block}}
+@media (min-width:768px){
+  .hero-term{width:min(62%,440px);margin:-72px 0 0 auto;z-index:2}
+  .float-card{position:absolute;left:0;bottom:8px;z-index:3;width:min(34%,248px);margin:0;animation:floaty 7s ease-in-out infinite}
+  .float-chip{display:inline-flex;position:absolute;top:-12px;right:24px;z-index:3;height:28px;background:var(--c-surface-2);box-shadow:var(--shadow-md);animation:floaty 6s 1s ease-in-out infinite}
+}
+
+/* Stats strip */
+.stats{border-block:1px solid var(--c-border);background:rgba(18,25,35,.5)}
+.stats__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats__item{padding:var(--sp-3) var(--sp-2);text-align:center}
+.stats__item:nth-child(odd){border-right:1px solid var(--c-border)}
+.stats__item:nth-child(-n+2){border-bottom:1px solid var(--c-border)}
+.stats__num{display:block;font:700 clamp(1.5rem,1.2rem + 1.2vw,2rem)/1.2 var(--font-mono);letter-spacing:-.03em}
+.stats__label{color:var(--c-muted);font-size:var(--fs-sm)}
+@media (min-width:900px){.stats__list{grid-template-columns:repeat(4,minmax(0,1fr))}.stats__item{padding:var(--sp-4) var(--sp-2);border-bottom:0!important;border-right:1px solid var(--c-border)}.stats__item:last-child{border-right:0}}
+
+/* ==========================================================================
+   7. HOW IT WORKS
+   ========================================================================== */
+.step{padding:var(--sp-4) var(--sp-3) var(--sp-3)}
+.step__num{display:flex;align-items:center;gap:var(--sp-2);font:500 var(--fs-xs)/1 var(--font-mono);color:var(--c-teal)}
+.step__num::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--c-border-strong),transparent)}
+.step__icon{display:grid;place-items:center;width:48px;height:48px;margin:var(--sp-3) 0 var(--sp-2);border:1px solid var(--c-teal-32);border-radius:var(--r-md);background:var(--c-teal-08);color:var(--c-teal)}
+.step p{margin-top:var(--sp-1);color:var(--c-muted);font-size:.9375rem}
+.step__demo{margin-top:auto;padding:12px var(--sp-2);border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-bg);font:12px/1.8 var(--font-mono);color:var(--c-muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.step p+.step__demo{margin-top:var(--sp-3)}
+.step .card-spacer{flex:1;min-height:var(--sp-3)}
+
+/* ==========================================================================
+   8. LEARNING PATHS
+   ========================================================================== */
+.filters{display:flex;flex-wrap:wrap;gap:var(--sp-1);margin-bottom:var(--sp-4)}
+.chip{display:inline-flex;align-items:center;gap:var(--sp-1);min-height:40px;padding:0 16px;border:1px solid var(--c-border);border-radius:var(--r-full);background:transparent;color:var(--c-muted);font-size:var(--fs-sm);font-weight:500;cursor:pointer;transition:color var(--t-fast),border-color var(--t-fast),background-color var(--t-fast),transform var(--t-fast)}
+.chip:hover{color:var(--c-text);border-color:var(--c-border-strong);background:var(--c-surface-1)}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed="true"]{border-color:var(--c-teal-32);background:var(--c-teal-08);color:var(--c-teal)}
+.chip--mono{font-family:var(--font-mono);font-size:var(--fs-xs);min-height:32px;padding:0 12px;border-radius:var(--r-sm)}
+.path-card{min-height:100%;animation:fadeIn var(--t-slow) var(--ease)}
+.path-card__top{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-1);margin-bottom:var(--sp-3)}
+.path-card__icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-surface-2);color:var(--c-blue)}
+.path-card--flagship{border-color:var(--c-teal-32);background:linear-gradient(180deg,rgba(53,224,193,.07),var(--c-surface-1) 60%)}
+.path-card--flagship .path-card__icon{border-color:var(--c-teal-32);background:var(--c-teal-08);color:var(--c-teal)}
+.path-card p{margin-top:var(--sp-1);color:var(--c-muted);font-size:var(--fs-sm)}
+.path-card__meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-2);margin-top:auto;padding-top:var(--sp-3);font:var(--fs-xs)/1.5 var(--font-mono);color:var(--c-muted)}
+.path-card__meta li{display:inline-flex;align-items:center;gap:6px}
+.path-card__foot{display:flex;align-items:center;justify-content:space-between;margin-top:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--c-border)}
+.card-link{display:inline-flex;align-items:center;gap:6px;color:var(--c-text);font-size:var(--fs-sm);font-weight:600;text-decoration:none}
+.card-link::after{content:"";position:absolute;inset:0;border-radius:var(--r-lg)}
+.card-link .icon{color:var(--c-teal);transition:transform var(--t-base) var(--ease)}
+.card:hover .card-link .icon{transform:translateX(4px)}
+.card-link:focus-visible{outline:none}
+.card-link:focus-visible::after{outline:2px solid var(--c-teal);outline-offset:3px}
+.path-card.is-soon{opacity:.8}
+.path-card .btn{position:relative}
+
+/* ==========================================================================
+   9. FEATURED PROJECT
+   ========================================================================== */
+.spot__visual{position:relative;padding:var(--sp-3);border:1px solid var(--c-border);border-radius:var(--r-lg);background:radial-gradient(480px 280px at 85% 0%,rgba(53,224,193,.1),transparent 70%),var(--c-bg);box-shadow:var(--shadow-lg);overflow:hidden}
+.spot__visual-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-bottom:var(--sp-1);font:var(--fs-xs)/1 var(--font-mono);color:var(--c-muted)}
+.graph{width:100%;height:auto}
+.graph text{font-family:var(--font-mono);font-size:13px;fill:var(--c-muted)}
+.graph__branch{stroke-dasharray:520;stroke-dashoffset:0;transition:stroke-dashoffset 1.8s .3s var(--ease)}
+.js [data-reveal]:not(.is-visible) .graph__branch{stroke-dashoffset:520}
+.graph__pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+.objects{display:grid;gap:var(--sp-1);margin-top:var(--sp-2)}
+.obj{position:relative;padding:12px var(--sp-2);border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-surface-1)}
+.obj__type{display:flex;align-items:center;justify-content:space-between;font:500 var(--fs-xs)/1.4 var(--font-mono);color:var(--c-teal)}
+.obj__type code{color:var(--c-faint);font-size:11px}
+.obj--tree .obj__type{color:var(--c-blue)}.obj--blob .obj__type{color:var(--c-warn)}
+.obj__desc{display:block;margin-top:var(--sp-05);color:var(--c-muted);font-size:var(--fs-xs)}
+@media (min-width:560px){.objects{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3)}.obj:not(:last-child)::after{content:"→";position:absolute;right:-19px;top:50%;transform:translateY(-50%);color:var(--c-faint);font-family:var(--font-mono)}}
+.spot__body h2{margin-top:var(--sp-2)}
+.spot__body>p{margin-top:var(--sp-2);color:var(--c-muted);font-size:var(--fs-lg)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:var(--sp-4);border:1px solid var(--c-border);border-radius:var(--r-md);background:var(--c-border);overflow:hidden}
+.facts div{padding:var(--sp-2);background:var(--c-surface-1)}
+.facts dt{font:var(--fs-xs)/1.4 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c-faint)}
+.facts dd{display:flex;align-items:center;gap:var(--sp-1);margin:var(--sp-05) 0 0;font-weight:600;font-size:.9375rem}
+.checklist{display:grid;gap:12px;margin-top:var(--sp-4)}
+.checklist li{display:flex;gap:12px;color:#CBD5E1;font-size:.9375rem}
+.checklist .icon{margin-top:2px;padding:2px;border-radius:50%;background:var(--c-teal-16);color:var(--c-teal)}
+.spot__actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-4)}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:var(--sp-1);margin-top:var(--sp-6)}
+.stages li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-surface-1);font:var(--fs-xs)/1.4 var(--font-mono);color:var(--c-muted);transition:border-color var(--t-fast),color var(--t-fast)}
+.stages li:hover{border-color:var(--c-border-strong);color:var(--c-text)}
+.stages b{font-weight:500;color:var(--c-faint)}
+.stages .is-free b{color:var(--c-teal)}
+.stages-note{margin-top:var(--sp-2);font-size:var(--fs-sm);color:var(--c-muted)}
+.stages-note b{color:var(--c-teal);font-weight:500}
+
+/* ==========================================================================
+   10. PLAYGROUND
+   ========================================================================== */
+.play-term .term{height:336px;padding:var(--sp-2);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--c-border-strong) transparent;cursor:text}
+.term-form{display:flex;align-items:center;gap:var(--sp-1);padding:0 var(--sp-2);border-top:1px solid var(--c-border);background:var(--c-bg);font:13px/1 var(--font-mono);transition:box-shadow var(--t-fast)}
+.term-form:focus-within{box-shadow:inset 0 0 0 1px var(--c-teal-32)}
+.term-form label{flex:none;color:var(--c-teal);white-space:nowrap}
+.term-form input{flex:1;min-width:0;height:48px;border:0;background:none;color:var(--c-text);font:inherit;caret-color:var(--c-teal)}
+.term-form input:focus{outline:none}
+.term-form input::placeholder{color:var(--c-faint)}
+.term-form button{flex:none}
+@media (max-width:639px){.term-form input{font-size:16px}}
+.term-chips{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1);padding:12px var(--sp-2);border-top:1px solid var(--c-border);background:var(--c-surface-2)}
+.term-chips>span{font:var(--fs-xs)/1 var(--font-mono);color:var(--c-faint)}
+.side-stack{display:grid;gap:var(--sp-3);align-content:start}
+.mission{padding:var(--sp-3);border:1px solid var(--c-border);border-radius:var(--r-md);background:var(--c-surface-1)}
+.mission__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:var(--fs-sm);font-weight:600}
+.mission__head span{font:var(--fs-xs)/1 var(--font-mono);color:var(--c-teal)}
+.mission ol{display:grid;gap:var(--sp-05);margin-top:var(--sp-2)}
+.mission li{display:flex;align-items:center;gap:12px;padding:6px 0;color:var(--c-muted);font-size:var(--fs-sm);transition:color var(--t-base)}
+.mission li code{margin-left:auto;color:var(--c-faint);font-size:var(--fs-xs);white-space:nowrap}
+.mission__dot{display:grid;place-items:center;flex:none;width:20px;height:20px;border:1.5px solid var(--c-border-strong);border-radius:50%;color:transparent;transition:all var(--t-base) var(--ease)}
+.mission li.is-done{color:var(--c-text)}
+.mission li.is-done .mission__dot{border-color:var(--c-teal);background:var(--c-teal);color:var(--c-on-teal);transform:scale(1.08)}
+.mission__done{margin-top:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--c-border);font-size:var(--fs-sm);color:var(--c-muted)}
+.mission__done a{color:var(--c-teal);font-weight:600}
+.preview .window__bar{padding-right:var(--sp-1)}
+.preview .icon-btn{width:32px;height:32px;margin-left:auto;border:0;flex:none}
+.preview .code{min-height:232px}
+.preview__cap{padding:10px var(--sp-2);border-top:1px solid var(--c-border);background:var(--c-surface-2);color:var(--c-muted);font-size:var(--fs-xs)}
+.preview__cap code{color:var(--c-teal)}
+
+/* ==========================================================================
+   11. OUTCOMES
+   ========================================================================== */
+.panel{padding:var(--sp-3);border:1px solid var(--c-border);border-radius:var(--r-lg);background:var(--c-surface-1)}
+@media (min-width:640px){.panel{padding:var(--sp-4)}}
+.panel__title{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--sp-1) var(--sp-2);margin-bottom:var(--sp-3)}
+.legend{display:flex;gap:var(--sp-2);font:var(--fs-xs)/1 var(--font-mono);color:var(--c-muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:6px;border-radius:3px;background:var(--c-border-strong)}
+.legend span:last-child i{background:var(--g-brand)}
+.skills{display:grid;gap:20px}
+.skill__head{display:flex;justify-content:space-between;gap:var(--sp-2);margin-bottom:var(--sp-1);font-size:var(--fs-sm);font-weight:500}
+.skill__val{font:var(--fs-xs)/1.8 var(--font-mono);color:var(--c-faint);white-space:nowrap}
+.skill__val b{color:var(--c-teal);font-weight:500}
+.skill__track{position:relative;height:8px;border-radius:var(--r-full);background:var(--c-bg);overflow:hidden}
+.skill__track span{position:absolute;inset:0 auto 0 0;width:var(--v);border-radius:inherit;transform-origin:left;transition:transform 1.4s var(--ease);transition-delay:calc(var(--i,0) * 100ms + 200ms)}
+.skill__after{background:var(--g-brand)}
+.skill__before{z-index:1;background:var(--c-border-strong);box-shadow:2px 0 0 var(--c-surface-1)}
+.js [data-reveal]:not(.is-visible) .skill__track span{transform:scaleX(0)}
+.panel__note{margin-top:var(--sp-3);color:var(--c-faint);font-size:var(--fs-xs)}
+.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2);text-align:center}
+.ring{position:relative}
+.ring svg{width:min(100%,96px);margin-inline:auto}
+.ring circle{fill:none;stroke-width:6}
+.ring__track{stroke:var(--c-bg)}
+.ring__val{stroke:url(#ringGrad);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p));transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.6s .2s var(--ease)}
+.js [data-reveal]:not(.is-visible) .ring__val{stroke-dashoffset:100}
+.ring__num{position:absolute;top:0;left:0;right:0;display:grid;place-items:center;aspect-ratio:1;width:min(100%,96px);margin-inline:auto;font:700 1.125rem/1 var(--font-mono)}
+.ring__label{display:block;margin-top:var(--sp-1);color:var(--c-muted);font-size:var(--fs-xs);line-height:1.4}
+.panel hr{height:1px;margin:var(--sp-3) 0;border:0;background:var(--c-border)}
+.panel .checklist{margin-top:var(--sp-2)}
+
+/* ==========================================================================
+   12. COMMUNITY
+   ========================================================================== */
+.quote{min-height:100%}
+.quote__mark{font:700 2.5rem/0.6 var(--font-mono);color:var(--c-teal);opacity:.6}
+.quote blockquote{margin-top:var(--sp-2);color:#DCE4EE;font-size:1rem;line-height:1.65}
+.quote footer{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:var(--sp-3)}
+.avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--c-teal),var(--c-blue));color:var(--c-on-teal);font-size:var(--fs-sm);font-weight:700}
+.avatar--b{background:linear-gradient(135deg,var(--c-blue),#A5B4FC)}
+.avatar--c{background:linear-gradient(135deg,#FBBF24,var(--c-teal))}
+.avatar--sm{width:32px;height:32px;font-size:var(--fs-xs)}
+.quote cite{display:block;font-style:normal;font-weight:600;font-size:var(--fs-sm)}
+.quote footer span span{display:block;color:var(--c-muted);font-size:var(--fs-xs)}
+.quote .badge{margin-left:auto}
+.hub{margin-top:var(--sp-3);padding:var(--sp-3);border:1px solid var(--c-border);border-radius:var(--r-lg);background:radial-gradient(520px 260px at 0% 0%,rgba(96,165,250,.1),transparent 70%),var(--c-surface-1)}
+@media (min-width:640px){.hub{padding:var(--sp-5)}}
+.hub .grid{align-items:center}
+.hub h3{font-size:clamp(1.375rem,1.1rem + 1vw,1.75rem);font-weight:700;letter-spacing:-.02em}
+.hub p{margin-top:var(--sp-1);color:var(--c-muted)}
+.hub__stats{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);margin:var(--sp-3) 0}
+.hub__stats strong{display:block;font:700 1.375rem/1.2 var(--font-mono)}
+.hub__stats span{color:var(--c-muted);font-size:var(--fs-xs)}
+.feed{border:1px solid var(--c-border);border-radius:var(--r-md);background:var(--c-bg);overflow:hidden}
+.feed__head{display:flex;align-items:center;gap:var(--sp-1);padding:12px var(--sp-2);border-bottom:1px solid var(--c-border);font:var(--fs-xs)/1 var(--font-mono);color:var(--c-muted)}
+.feed__head i{width:8px;height:8px;border-radius:50%;background:var(--c-teal);box-shadow:0 0 0 4px var(--c-teal-16);animation:blink 2s ease-in-out infinite}
+.feed li{display:flex;align-items:center;gap:12px;padding:12px var(--sp-2);font-size:var(--fs-sm)}
+.feed li+li{border-top:1px solid var(--c-border)}
+.feed li div{min-width:0;flex:1}
+.feed b{font-weight:600}
+.feed small{display:block;color:var(--c-muted);font:var(--fs-xs)/1.5 var(--font-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed time{flex:none;color:var(--c-faint);font:var(--fs-xs)/1 var(--font-mono)}
+
+/* ==========================================================================
+   13. FAQ
+   ========================================================================== */
+.faq{border-top:1px solid var(--c-border)}
+.faq__item{border-bottom:1px solid var(--c-border)}
+.faq__btn{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);width:100%;padding:20px 0;border:0;background:none;color:var(--c-text);font-size:1.0625rem;font-weight:600;text-align:left;cursor:pointer;transition:color var(--t-fast)}
+.faq__btn:hover{color:var(--c-teal)}
+.faq__btn .icon{display:none;padding:6px;width:32px;height:32px;border:1px solid var(--c-border);border-radius:50%;color:var(--c-muted);transition:transform var(--t-base) var(--ease),color var(--t-fast),border-color var(--t-fast),background-color var(--t-fast)}
+.js .faq__btn .icon{display:block}
+.faq__btn[aria-expanded="true"] .icon{transform:rotate(45deg);border-color:var(--c-teal-32);background:var(--c-teal-08);color:var(--c-teal)}
+.faq__panel>div{overflow:hidden;min-height:0}
+.faq__panel p{max-width:var(--w-prose);padding-bottom:var(--sp-3);color:var(--c-muted)}
+.js .faq__panel{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--t-base) var(--ease),visibility var(--t-base)}
+.js .faq__item.is-open .faq__panel{grid-template-rows:1fr;visibility:visible}
+.faq-aside p{margin-top:var(--sp-2);color:var(--c-muted)}
+.faq-aside a{color:var(--c-teal);font-weight:500}
+
+/* ==========================================================================
+   14. FINAL CTA
+   ========================================================================== */
+.cta{position:relative;padding:clamp(40px,7vw,88px) var(--sp-3);border:1px solid var(--c-border);border-radius:var(--r-lg);background:radial-gradient(560px 300px at 50% 0%,rgba(53,224,193,.16),transparent 70%),radial-gradient(480px 300px at 90% 100%,rgba(96,165,250,.12),transparent 70%),var(--c-surface-1);text-align:center;overflow:hidden}
+.cta::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--c-grid) 1px,transparent 1px),linear-gradient(90deg,var(--c-grid) 1px,transparent 1px);background-size:40px 40px;-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000,transparent 70%);mask-image:radial-gradient(ellipse at 50% 0%,#000,transparent 70%);pointer-events:none}
+.cta>*{position:relative}
+.cta__cmd{display:inline-flex;align-items:center;gap:var(--sp-1);padding:6px 14px;border:1px solid var(--c-border);border-radius:var(--r-full);background:var(--c-bg);font:var(--fs-sm)/1.4 var(--font-mono);color:var(--c-muted)}
+.cta__cmd b{color:var(--c-teal);font-weight:500}
+.cta h2{max-width:720px;margin:var(--sp-3) auto 0;font-size:clamp(2rem,1.3rem + 2.8vw,3.25rem);font-weight:800;letter-spacing:-.03em}
+.cta>p{max-width:560px;margin:var(--sp-2) auto 0;color:var(--c-muted);font-size:var(--fs-lg)}
+.cta-form{max-width:520px;margin:var(--sp-4) auto 0}
+.cta-form__row{display:flex;flex-direction:column;gap:var(--sp-1)}
+.cta-form .input{min-height:56px}
+@media (min-width:560px){.cta-form__row{flex-direction:row}.cta-form .input{flex:1}}
+.cta__note{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-1) var(--sp-3);margin-top:var(--sp-3);color:var(--c-muted);font-size:var(--fs-sm)}
+.cta__note li{display:inline-flex;align-items:center;gap:6px}
+.cta__note .icon{color:var(--c-teal)}
+
+/* ==========================================================================
+   15. FOOTER
+   ========================================================================== */
+.site-footer{margin-top:var(--section-y);border-top:1px solid var(--c-border);background:var(--c-surface-1)}
+.footer__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-5) var(--sp-3);padding-block:var(--sp-8) var(--sp-6)}
+.footer__brand{grid-column:1/-1}
+.footer__brand p{max-width:320px;margin-top:var(--sp-2);color:var(--c-muted);font-size:var(--fs-sm)}
+.social{display:flex;gap:var(--sp-1);margin-top:var(--sp-3)}
+.footer__col h3{margin-bottom:var(--sp-2);font:500 var(--fs-xs)/1.4 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c-faint)}
+.footer__col ul{display:grid;gap:var(--sp-05)}
+.footer__col a,.footer__col button{display:inline-flex;align-items:center;min-height:32px;padding:0;border:0;background:none;color:var(--c-muted);font-size:var(--fs-sm);text-decoration:none;cursor:pointer;transition:color var(--t-fast)}
+.footer__col a:hover,.footer__col button:hover{color:var(--c-teal)}
+.footer__bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-1) var(--sp-3);padding-block:var(--sp-3);border-top:1px solid var(--c-border);color:var(--c-faint);font-size:var(--fs-sm)}
+.footer__bottom code{color:var(--c-muted)}
+@media (min-width:900px){.footer__grid{grid-template-columns:minmax(0,4fr) repeat(3,minmax(0,2fr));gap:var(--sp-6)}.footer__brand{grid-column:auto}}
+
+/* ==========================================================================
+   16. MODAL
+   ========================================================================== */
+.modal{width:min(100% - 32px,420px);max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--c-border);border-radius:var(--r-lg);background:var(--c-surface-1);color:var(--c-text);box-shadow:var(--shadow-lg)}
+.modal[open]{animation:pop var(--t-base) var(--ease)}
+.modal::backdrop{background:rgba(5,8,12,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.modal__body{position:relative;display:grid;gap:var(--sp-2);padding:var(--sp-4)}
+.modal__close{position:absolute;top:var(--sp-2);right:var(--sp-2);border:0}
+.modal h2{font-size:1.5rem}
+.modal__sub{margin-top:calc(var(--sp-1) * -1);color:var(--c-muted);font-size:var(--fs-sm)}
+.modal__or{display:flex;align-items:center;gap:var(--sp-2);color:var(--c-faint);font:var(--fs-xs)/1 var(--font-mono)}
+.modal__or::before,.modal__or::after{content:"";flex:1;height:1px;background:var(--c-border)}
+.form-note{min-height:1.5em;color:var(--c-muted);font-size:var(--fs-sm);text-align:center}
+
+/* ==========================================================================
+   17. KEYFRAMES & MOTION PREFERENCES
+   ========================================================================== */
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.6);opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+  .js [data-reveal]{opacity:1;transform:none}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- SVG icon sprite + shared gradients -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35E0C1"/><stop offset="1" stop-color="#60A5FA"/></linearGradient>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5a6 6 0 0 1-6 6H8.5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v14H6a2 2 0 0 0-2 2V4.5zM4 19a2 2 0 0 0 2 2h14M9 8h6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M12 7v4M12 11l-5 5.2M12 11l5 5.2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-diff" viewBox="0 0 24 24"><path d="M12 4v8M8 8h8M8 18h8"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3M7.5 15h9"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4V5zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5l5 2.5-5 2.5v-5z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.58.23 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============================ HEADER ============================ -->
+<header class="site-header" id="siteHeader">
+  <div class="container site-header__inner">
+    <a class="logo" href="#top" aria-label="Hewn — home">
+      <svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="#121923" stroke="#273444" stroke-width="1.5"/><path d="M10 9v14M10 16h8a4 4 0 0 0 4-4V9" fill="none" stroke="#35E0C1" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="22" r="2" fill="#60A5FA"/></svg>
+      <span>hewn<span class="logo__cursor" aria-hidden="true">_</span></span>
+    </a>
+    <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
+      <svg class="icon i-menu" aria-hidden="true"><use href="#i-menu"/></svg>
+      <svg class="icon i-close" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Primary">
+      <ul class="site-nav__list">
+        <li><a class="nav-link" href="#explore">Explore</a></li>
+        <li><a class="nav-link" href="#paths">Learning Paths</a></li>
+        <li><a class="nav-link" href="#projects">Projects</a></li>
+        <li><a class="nav-link" href="#community">Community</a></li>
+      </ul>
+      <div class="site-nav__actions">
+        <button class="btn btn--ghost btn--sm" type="button" data-open-signin>Sign In</button>
+        <a class="btn btn--primary btn--sm" href="#get-started">Get Started</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<!-- ============================ HERO ============================ -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__bg" aria-hidden="true"></div>
+  <div class="container grid grid--wide">
+    <div class="hero__copy lg-5">
+      <a class="pill" href="#projects"><span class="badge badge--teal">New</span><span>Build Your Own Git — 9 guided stages</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <h1 class="hero__title" id="hero-title"><span>Don't Just Learn Code.</span> <span class="text-gradient">Build Real Software.</span></h1>
+      <p class="hero__lead">Hewn teaches programming by having you rebuild the tools you use every day. Start with your own Git — from an empty file to a tested, working program you understand line by line.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary btn--lg" href="#get-started">Start Building Now <svg class="icon icon--move" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn--lg" href="#paths">Explore Projects</a>
+      </div>
+      <ul class="hero__meta">
+        <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>First 3 stages free</li>
+        <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Your own editor</li>
+        <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Python · Go · Rust · TypeScript</li>
+      </ul>
+    </div>
+
+    <div class="lg-7">
+      <div class="workspace" role="img" aria-label="Developer workspace: a code editor showing a hash_object function, a terminal running mygit commands, and a progress card showing stage 4 of 9.">
+        <span class="badge badge--teal float-chip" id="heroChip" aria-hidden="true"><svg class="icon icon--sm"><use href="#i-check"/></svg><span>11 / 12 tests</span></span>
+        <div class="window" aria-hidden="true">
+          <div class="window__bar">
+            <span class="window__dots"><i></i><i></i><i></i></span>
+            <div class="window__tabs"><span class="tab is-active">objects.py</span><span class="tab">index.py</span><span class="tab">cli.py</span></div>
+          </div>
+          <div class="editor">
+            <ul class="editor__tree">
+              <li class="is-open">▾ mygit</li>
+              <li class="d1 is-open">▾ .mygit</li>
+              <li class="d2">objects/</li>
+              <li class="d2">refs/</li>
+              <li class="d2">HEAD</li>
+              <li class="d1">cli.py</li>
+              <li class="d1">index.py</li>
+              <li class="d1 is-active">objects.py</li>
+              <li class="d1">test_stage4.py</li>
+            </ul>
+            <pre class="code"><code data-lang="py" data-hl="8,9,10">import hashlib, zlib
+from pathlib import Path
+
+OBJECTS = Path(".mygit/objects")
+
+def hash_object(data, kind="blob"):
+    # Git stores every file as: header + content
+    header = f"{kind} {len(data)}\0".encode()
+    store = header + data
+    oid = hashlib.sha1(store).hexdigest()
+
+    path = OBJECTS / oid[:2] / oid[2:]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(zlib.compress(store))
+    return oid</code></pre>
+          </div>
+          <div class="editor__status"><div><span><b>⎇ main</b></span><span>Stage 4 / 9</span></div><div><span>Ln 10, Col 42</span><span>Python</span></div></div>
+        </div>
+        <div class="window hero-term" aria-hidden="true">
+          <div class="window__bar"><span class="window__dots"><i></i><i></i><i></i></span><span class="window__title">zsh — ~/mygit</span></div>
+          <div class="term" id="heroTerm"></div>
+        </div>
+        <div class="float-card" id="heroProgress" aria-hidden="true">
+          <div class="float-card__label">Stage 4 of 9</div>
+          <div class="float-card__title">Write blob objects</div>
+          <div class="progress"><span class="progress__fill" style="--v:33%"></span></div>
+          <div class="float-card__meta"><span>Build Your Own Git</span><span data-pct>33%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ STATS ============================ -->
+<section class="stats" aria-label="Platform statistics">
+  <ul class="container stats__list">
+    <li class="stats__item"><strong class="stats__num" data-count="48000" data-suffix="+">48,000+</strong><span class="stats__label">developers building</span></li>
+    <li class="stats__item"><strong class="stats__num" data-count="32">32</strong><span class="stats__label">from-scratch projects</span></li>
+    <li class="stats__item"><strong class="stats__num" data-count="1.2" data-decimals="1" data-suffix="M">1.2M</strong><span class="stats__label">test runs every week</span></li>
+    <li class="stats__item"><strong class="stats__num" data-count="4.8" data-decimals="1" data-suffix=" / 5">4.8 / 5</strong><span class="stats__label">average project rating</span></li>
+  </ul>
+</section>
+
+<!-- ============================ HOW IT WORKS ============================ -->
+<section class="section" id="explore" aria-labelledby="explore-title">
+  <div class="container">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">How it works</p>
+      <h2 id="explore-title">Three steps from blank file to shipped tool</h2>
+      <p>No videos to nod along to. You read a short spec, write the code, and let the tests tell you the truth.</p>
+    </header>
+    <ol class="grid">
+      <li class="card card--interactive step md-4" data-reveal style="--d:0">
+        <span class="step__num">01</span>
+        <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
+        <h3>Learn Fundamentals</h3>
+        <p>Each stage opens with the one concept you need next — hashing, file formats, trees — explained in a few minutes, not a few hours.</p>
+        <div class="step__demo" aria-hidden="true"><span class="tok-f">sha1</span>(<span class="tok-s">"blob 6\0hello\n"</span>)
+<span class="is-ok">→</span> ce013625030ba8dba906f756967f9e9ca394464a</div>
+      </li>
+      <li class="card card--interactive step md-4" data-reveal style="--d:1">
+        <span class="step__num">02</span>
+        <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></span>
+        <h3>Build From Scratch</h3>
+        <p>Write every line yourself, in your own editor. Automated tests check your work and point at exactly what's off.</p>
+        <div class="step__demo" aria-hidden="true"><span class="is-ok">✓</span> creates .mygit/objects
+<span class="is-ok">✓</span> writes HEAD
+<span class="is-err">✗</span> hash matches git  <span class="tok-c">expected ce01362…</span></div>
+      </li>
+      <li class="card card--interactive step md-4" data-reveal style="--d:2">
+        <span class="step__num">03</span>
+        <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></span>
+        <h3>Ship Your Creation</h3>
+        <p>Push the finished tool to your own repository with a verified completion page you can link from a CV or portfolio.</p>
+        <div class="step__demo" aria-hidden="true"><span class="term__prompt">$</span> git push origin main
+<span class="is-ok">✓</span> 9 / 9 stages verified
+<span class="is-ok">→</span> Published to your profile</div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================ LEARNING PATHS ============================ -->
+<section class="section section--band" id="paths" aria-labelledby="paths-title">
+  <div class="container">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">Learning paths</p>
+      <h2 id="paths-title">Pick a path. Every one ends in working software.</h2>
+      <p>Projects are grouped so each one builds on the last — from your first loop to your own storage engine.</p>
+    </header>
+    <div class="filters" role="group" aria-label="Filter projects by topic" data-reveal>
+      <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-filter="fundamentals" aria-pressed="false">Programming Fundamentals</button>
+      <button class="chip" type="button" data-filter="cli" aria-pressed="false">Command-Line Tools</button>
+      <button class="chip" type="button" data-filter="vcs" aria-pressed="false">Version Control</button>
+      <button class="chip" type="button" data-filter="swe" aria-pressed="false">Software Engineering</button>
+    </div>
+    <p class="sr-only" id="filterStatus" aria-live="polite"></p>
+    <div class="grid" id="pathGrid">
+      <article class="card card--interactive path-card path-card--flagship sm-6 lg-3" data-category="vcs">
+        <div class="path-card__top"><span class="path-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-branch"/></svg></span><span class="badge badge--teal">Flagship</span></div>
+        <h3>Build Your Own Git</h3>
+        <p>Objects, trees, commits, branches and merge — the real on-disk format, written by you.</p>
+        <ul class="path-card__meta"><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"/></svg>9 stages</li><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"/></svg>18 hrs</li></ul>
+        <div class="path-card__foot"><a class="card-link" href="#projects">View project <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="meter" role="img" aria-label="Difficulty: 3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+      </article>
+      <article class="card card--interactive path-card sm-6 lg-3" data-category="fundamentals">
+        <div class="path-card__top"><span class="path-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></span><span class="badge">Fundamentals</span></div>
+        <h3>Programming from First Principles</h3>
+        <p>Variables to recursion through six tiny programs: a calculator, a tokenizer, a text adventure.</p>
+        <ul class="path-card__meta"><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"/></svg>6 projects</li><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"/></svg>24 hrs</li></ul>
+        <div class="path-card__foot"><a class="card-link" href="#get-started">Start path <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="meter" role="img" aria-label="Difficulty: 1 of 5"><i class="on"></i><i></i><i></i><i></i><i></i></span></div>
+      </article>
+      <article class="card card--interactive path-card sm-6 lg-3" data-category="cli">
+        <div class="path-card__top"><span class="path-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg></span><span class="badge">Command Line</span></div>
+        <h3>Build Your Own Shell</h3>
+        <p>Parse commands, spawn processes, wire up pipes and redirection. Finally learn what fork does.</p>
+        <ul class="path-card__meta"><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"/></svg>8 stages</li><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"/></svg>14 hrs</li></ul>
+        <div class="path-card__foot"><a class="card-link" href="#get-started">Start project <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="meter" role="img" aria-label="Difficulty: 3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+      </article>
+      <article class="card card--interactive path-card sm-6 lg-3" data-category="swe">
+        <div class="path-card__top"><span class="path-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg></span><span class="badge">Engineering</span></div>
+        <h3>Testing &amp; Refactoring Lab</h3>
+        <p>Inherit a messy codebase. Pin its behaviour with tests, then reshape it without breaking anything.</p>
+        <ul class="path-card__meta"><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"/></svg>7 stages</li><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"/></svg>12 hrs</li></ul>
+        <div class="path-card__foot"><a class="card-link" href="#get-started">Start project <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="meter" role="img" aria-label="Difficulty: 2 of 5"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div>
+      </article>
+      <article class="card card--interactive path-card sm-6 lg-3" data-category="fundamentals">
+        <div class="path-card__top"><span class="path-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-tree"/></svg></span><span class="badge">Fundamentals</span></div>
+        <h3>Data Structures by Hand</h3>
+        <p>Implement hash maps, heaps and tries from arrays up — then benchmark them against the standard library.</p>
+        <ul class="path-card__meta"><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"/></svg>5 projects</li><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"/></svg>16 hrs</li></ul>
+        <div class="path-card__foot"><a class="card-link" href="#get-started">Start path <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="meter" role="img" aria-label="Difficulty: 2 of 5"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div>
+      </article>
+      <article class="card card--interactive path-card sm-6 lg-3" data-category="cli">
+        <div class="path-card__top"><span class="path-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span><span class="badge">Command Line</span></div>
+        <h3>Write a grep Clone</h3>
+        <p>Flags, streams, exit codes and a small regex engine. A weekend project you'll actually keep using.</p>
+        <ul class="path-card__meta"><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"/></svg>5 stages</li><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"/></svg>6 hrs</li></ul>
+        <div class="path-card__foot"><a class="card-link" href="#get-started">Start project <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="meter" role="img" aria-label="Difficulty: 1 of 5"><i class="on"></i><i></i><i></i><i></i><i></i></span></div>
+      </article>
+      <article class="card card--interactive path-card sm-6 lg-3" data-category="vcs">
+        <div class="path-card__top"><span class="path-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-diff"/></svg></span><span class="badge">Version Control</span></div>
+        <h3>Diff &amp; Merge Algorithms</h3>
+        <p>Implement Myers diff and a three-way merge, then plug both into the Git you built earlier.</p>
+        <ul class="path-card__meta"><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"/></svg>6 stages</li><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"/></svg>10 hrs</li></ul>
+        <div class="path-card__foot"><a class="card-link" href="#get-started">Start project <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="meter" role="img" aria-label="Difficulty: 4 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>
+      </article>
+      <article class="card path-card is-soon sm-6 lg-3" data-category="swe">
+        <div class="path-card__top"><span class="path-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-db"/></svg></span><span class="badge badge--warn">In development</span></div>
+        <h3>Build a Key-Value Store</h3>
+        <p>Append-only logs, compaction and crash recovery — a durable database engine in a few hundred lines.</p>
+        <ul class="path-card__meta"><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"/></svg>10 stages</li><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"/></svg>20 hrs</li></ul>
+        <div class="path-card__foot"><button class="btn btn--sm" type="button" disabled>Coming soon</button><span class="meter" role="img" aria-label="Difficulty: 4 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FEATURED PROJECT ============================ -->
+<section class="section" id="projects" aria-labelledby="projects-title">
+  <div class="container">
+    <div class="grid grid--wide" style="align-items:center">
+      <div class="lg-7" data-reveal>
+        <div class="spot__visual">
+          <div class="spot__visual-head"><span>mygit log --graph</span><span class="badge badge--teal">HEAD → main</span></div>
+          <svg class="graph" viewBox="0 0 640 256" role="img" aria-label="Commit graph: a feature branch leaves main after the second commit, adds three commits, and merges back into main.">
+            <defs>
+              <linearGradient id="gMain" gradientUnits="userSpaceOnUse" x1="72" y1="0" x2="568" y2="0"><stop offset="0" stop-color="#60A5FA"/><stop offset="1" stop-color="#35E0C1"/></linearGradient>
+              <pattern id="gDots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#273444"/></pattern>
+            </defs>
+            <rect width="640" height="256" fill="url(#gDots)"/>
+            <path d="M72 96H568" fill="none" stroke="url(#gMain)" stroke-width="3" stroke-linecap="round"/>
+            <path class="graph__branch" d="M176 96C226 96 216 196 266 196H390C440 196 430 96 480 96" fill="none" stroke="#60A5FA" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+            <g fill="#0B0F14" stroke-width="3">
+              <circle cx="72" cy="96" r="9" stroke="#60A5FA"/><circle cx="176" cy="96" r="9" stroke="#60A5FA"/><circle cx="350" cy="96" r="9" stroke="#4BC3DD"/><circle cx="480" cy="96" r="9" stroke="#35E0C1"/>
+              <circle cx="266" cy="196" r="9" stroke="#60A5FA"/><circle cx="328" cy="196" r="9" stroke="#60A5FA"/><circle cx="390" cy="196" r="9" stroke="#60A5FA"/>
+            </g>
+            <circle class="graph__pulse" cx="568" cy="96" r="10" fill="#35E0C1"/>
+            <circle cx="568" cy="96" r="10" fill="#35E0C1"/>
+            <text x="72" y="68" text-anchor="middle">4f2a1c0</text>
+            <text x="176" y="68" text-anchor="middle">9c1e2b7</text>
+            <text x="350" y="68" text-anchor="middle">b7d04e3</text>
+            <text x="480" y="68" text-anchor="middle">merge</text>
+            <text x="568" y="68" text-anchor="middle" style="fill:#35E0C1">e81f6aa</text>
+            <rect x="268" y="218" width="120" height="26" rx="13" fill="rgba(96,165,250,.12)" stroke="rgba(96,165,250,.4)"/>
+            <text x="328" y="236" text-anchor="middle" style="fill:#60A5FA;font-size:12px">feature/index</text>
+            <text x="72" y="130" text-anchor="middle" style="fill:#64748B;font-size:11px">init</text>
+          </svg>
+          <ol class="objects" aria-label="Git object model: a commit points to a tree, which points to blobs">
+            <li class="obj obj--commit"><span class="obj__type">commit <code>e81f6aa</code></span><span class="obj__desc">snapshot · parent · message</span></li>
+            <li class="obj obj--tree"><span class="obj__type">tree <code>4b825dc</code></span><span class="obj__desc">directory listing</span></li>
+            <li class="obj obj--blob"><span class="obj__type">blob <code>ce01362</code></span><span class="obj__desc">file contents</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="spot__body lg-5" data-reveal style="--d:1">
+        <span class="badge badge--teal">Featured project</span>
+        <h2 id="projects-title">Build Your Own Git</h2>
+        <p>Stop memorising commands. Write the version control system yourself and find out what a commit really is.</p>
+        <dl class="facts">
+          <div><dt>Difficulty</dt><dd><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>Intermediate</dd></div>
+          <div><dt>Est. duration</dt><dd>~18 hours</dd></div>
+          <div><dt>Structure</dt><dd>9 tested stages</dd></div>
+          <div><dt>Languages</dt><dd>Py · Go · Rust · TS</dd></div>
+        </dl>
+        <ul class="checklist" aria-label="Learning outcomes">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Implement content-addressed storage with SHA-1 and zlib</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Model history as a graph of blobs, trees and commits</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Build a staging area, branches and a three-way merge</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Produce repositories that real Git can read</li>
+        </ul>
+        <div class="spot__actions">
+          <a class="btn btn--primary btn--lg" href="#get-started">Start This Project <svg class="icon icon--move" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn--lg" href="#playground"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>Try it live</a>
+        </div>
+      </div>
+    </div>
+    <ol class="stages" aria-label="Project stages" data-reveal>
+      <li class="is-free"><b>01</b>init</li>
+      <li class="is-free"><b>02</b>hash-object</li>
+      <li class="is-free"><b>03</b>cat-file</li>
+      <li><b>04</b>add &amp; index</li>
+      <li><b>05</b>write-tree</li>
+      <li><b>06</b>commit &amp; log</li>
+      <li><b>07</b>branch</li>
+      <li><b>08</b>diff</li>
+      <li><b>09</b>merge</li>
+    </ol>
+    <p class="stages-note"><b>01–03</b> are free to try. No card required.</p>
+  </div>
+</section>
+
+<!-- ============================ PLAYGROUND ============================ -->
+<section class="section section--band" id="playground" aria-labelledby="playground-title">
+  <div class="container">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">Live preview</p>
+      <h2 id="playground-title">Run the Git you're about to build</h2>
+      <p>A small simulation of the finished project, right in your browser. Type a command and the panel on the right shows the code behind it.</p>
+    </header>
+    <div class="grid">
+      <div class="lg-7" data-reveal>
+        <div class="window play-term">
+          <div class="window__bar"><span class="window__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window__title">sandbox — ~/demo</span></div>
+          <div class="term" id="termOut" role="log" aria-live="polite" aria-label="Terminal output" tabindex="0"><div class="term__line is-muted">hewn sandbox · a simulated mygit running in your browser</div><div class="term__line is-muted">Type <span class="is-ok">help</span> or pick a command below.</div><div class="term__line"></div></div>
+          <form class="term-form" id="termForm" autocomplete="off">
+            <label for="termInput" id="termPrompt">~/demo $</label>
+            <input id="termInput" type="text" placeholder="mygit init" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Terminal command">
+            <button class="btn btn--sm btn--ghost" type="submit" aria-label="Run command">Run ↵</button>
+          </form>
+          <div class="term-chips">
+            <span>Try:</span>
+            <button class="chip chip--mono" type="button" data-cmd="mygit init">mygit init</button>
+            <button class="chip chip--mono" type="button" data-cmd="mygit status">mygit status</button>
+            <button class="chip chip--mono" type="button" data-cmd="mygit add main.py">mygit add main.py</button>
+            <button class="chip chip--mono" type="button" data-cmd='mygit commit -m "First commit"'>mygit commit -m "First commit"</button>
+            <button class="chip chip--mono" type="button" data-cmd="mygit log">mygit log</button>
+          </div>
+        </div>
+      </div>
+      <div class="lg-5 side-stack" data-reveal style="--d:1">
+        <div class="mission">
+          <div class="mission__head">Your first commit <span id="missionCount">0 / 4</span></div>
+          <div class="progress" id="missionBar" role="progressbar" aria-label="Walkthrough progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><span class="progress__fill"></span></div>
+          <ol id="missionList">
+            <li data-step="init"><span class="mission__dot"><svg class="icon icon--sm" aria-hidden="true" style="width:12px;height:12px;stroke-width:3"><use href="#i-check"/></svg></span>Create a repository<code>init</code></li>
+            <li data-step="add"><span class="mission__dot"><svg class="icon icon--sm" aria-hidden="true" style="width:12px;height:12px;stroke-width:3"><use href="#i-check"/></svg></span>Stage a file<code>add</code></li>
+            <li data-step="commit"><span class="mission__dot"><svg class="icon icon--sm" aria-hidden="true" style="width:12px;height:12px;stroke-width:3"><use href="#i-check"/></svg></span>Record a snapshot<code>commit</code></li>
+            <li data-step="log"><span class="mission__dot"><svg class="icon icon--sm" aria-hidden="true" style="width:12px;height:12px;stroke-width:3"><use href="#i-check"/></svg></span>Read the history<code>log</code></li>
+          </ol>
+          <p class="mission__done" id="missionDone" hidden>Nice work. In the real project you write every command you just ran. <a href="#get-started">Start Stage 1 →</a></p>
+        </div>
+        <div class="window preview">
+          <div class="window__bar">
+            <div class="window__tabs" role="tablist" aria-label="Source files" id="codeTabs">
+              <button class="tab" role="tab" type="button" id="tab-init" data-snippet="init" aria-selected="true" aria-controls="codePanel">init.py</button>
+              <button class="tab" role="tab" type="button" id="tab-objects" data-snippet="objects" aria-selected="false" aria-controls="codePanel" tabindex="-1">objects.py</button>
+              <button class="tab" role="tab" type="button" id="tab-index" data-snippet="index" aria-selected="false" aria-controls="codePanel" tabindex="-1">index.py</button>
+              <button class="tab" role="tab" type="button" id="tab-commit" data-snippet="commit" aria-selected="false" aria-controls="codePanel" tabindex="-1">commit.py</button>
+              <button class="tab" role="tab" type="button" id="tab-log" data-snippet="log" aria-selected="false" aria-controls="codePanel" tabindex="-1">log.py</button>
+            </div>
+            <button class="icon-btn" type="button" id="copyCode" aria-label="Copy code"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg></button>
+          </div>
+          <pre class="code" id="codePanel" role="tabpanel" aria-labelledby="tab-init" tabindex="0"><code data-lang="py" id="codeView">def init(path="."):
+    """Create an empty repository."""
+    root = Path(path) / ".mygit"
+    for d in ("objects", "refs/heads"):
+        (root / d).mkdir(parents=True)
+    head = root / "HEAD"
+    head.write_text("ref: refs/heads/main\n")
+    print(f"Initialized empty repository in {root}")</code></pre>
+          <p class="preview__cap" id="codeCap" aria-live="polite">The code behind <code>mygit init</code>. You'll write this in Stage 1.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ OUTCOMES ============================ -->
+<section class="section" id="outcomes" aria-labelledby="outcomes-title">
+  <div class="container">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">Skills &amp; outcomes</p>
+      <h2 id="outcomes-title">Skills that show up in your code, not just your notes</h2>
+      <p>Building a real tool forces the fundamentals to stick. Here's how learners rate themselves before and after the Git project.</p>
+    </header>
+    <div class="grid">
+      <div class="panel lg-7" data-reveal>
+        <div class="panel__title"><h3>Self-rated confidence</h3><div class="legend" aria-hidden="true"><span><i></i>Before</span><span><i></i>After</span></div></div>
+        <ul class="skills">
+          <li><div class="skill__head"><span>Hashing &amp; content-addressed storage</span><span class="skill__val">24% → <b>91%</b></span></div><div class="skill__track" role="img" aria-label="Before 24 percent, after 91 percent" style="--i:0"><span class="skill__after" style="--v:91%"></span><span class="skill__before" style="--v:24%"></span></div></li>
+          <li><div class="skill__head"><span>File systems &amp; binary formats</span><span class="skill__val">31% → <b>86%</b></span></div><div class="skill__track" role="img" aria-label="Before 31 percent, after 86 percent" style="--i:1"><span class="skill__after" style="--v:86%"></span><span class="skill__before" style="--v:31%"></span></div></li>
+          <li><div class="skill__head"><span>Trees, graphs &amp; recursion</span><span class="skill__val">42% → <b>88%</b></span></div><div class="skill__track" role="img" aria-label="Before 42 percent, after 88 percent" style="--i:2"><span class="skill__after" style="--v:88%"></span><span class="skill__before" style="--v:42%"></span></div></li>
+          <li><div class="skill__head"><span>Command-line interface design</span><span class="skill__val">38% → <b>84%</b></span></div><div class="skill__track" role="img" aria-label="Before 38 percent, after 84 percent" style="--i:3"><span class="skill__after" style="--v:84%"></span><span class="skill__before" style="--v:38%"></span></div></li>
+          <li><div class="skill__head"><span>Testing &amp; debugging</span><span class="skill__val">45% → <b>82%</b></span></div><div class="skill__track" role="img" aria-label="Before 45 percent, after 82 percent" style="--i:4"><span class="skill__after" style="--v:82%"></span><span class="skill__before" style="--v:45%"></span></div></li>
+        </ul>
+        <p class="panel__note">Share of learners answering “confident” or “very confident”. In-platform survey of 1,240 project graduates.</p>
+      </div>
+      <div class="panel lg-5" data-reveal style="--d:1">
+        <h3>Project outcomes</h3>
+        <div class="rings" style="margin-top:24px">
+          <div class="ring" style="--p:87"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="ring__track" cx="40" cy="40" r="34"/><circle class="ring__val" cx="40" cy="40" r="34" pathLength="100"/></svg><strong class="ring__num">87%</strong><span class="ring__label">finish the project they start</span></div>
+          <div class="ring" style="--p:72"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="ring__track" cx="40" cy="40" r="34"/><circle class="ring__val" cx="40" cy="40" r="34" pathLength="100"/></svg><strong class="ring__num">72%</strong><span class="ring__label">go on to a second build</span></div>
+          <div class="ring" style="--p:94"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="ring__track" cx="40" cy="40" r="34"/><circle class="ring__val" cx="40" cy="40" r="34" pathLength="100"/></svg><strong class="ring__num">94%</strong><span class="ring__label">would recommend it</span></div>
+        </div>
+        <hr>
+        <h3>What you walk away with</h3>
+        <ul class="checklist">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>A working version control system in your own repo</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Commit history showing how you built it</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>A verified completion page to link from your CV</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ COMMUNITY ============================ -->
+<section class="section section--band" id="community" aria-labelledby="community-title">
+  <div class="container">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">Community</p>
+      <h2 id="community-title">You write the code. You don't have to do it alone.</h2>
+      <p>Every stage has its own thread, and somebody has already hit the bug you're staring at.</p>
+    </header>
+    <div class="grid">
+      <figure class="card quote md-4" data-reveal style="--d:0">
+        <span class="quote__mark" aria-hidden="true">“</span>
+        <blockquote>I'd used Git for six years and couldn't have told you what a tree object was. By stage four I was reading my own index file in a hex viewer — and enjoying it.</blockquote>
+        <footer><span class="avatar" aria-hidden="true">PR</span><span><cite>Priya Raman</cite><span>Backend engineer, Bengaluru</span></span><span class="badge">Python</span></footer>
+      </figure>
+      <figure class="card quote md-4" data-reveal style="--d:1">
+        <span class="quote__mark" aria-hidden="true">“</span>
+        <blockquote>The tests don't hand you the answer. They tell you exactly what's wrong and leave the fixing to you. It's the closest thing I've found to pairing with a patient senior.</blockquote>
+        <footer><span class="avatar avatar--b" aria-hidden="true">MO</span><span><cite>Marcus Oyelaran</cite><span>Final-year CS student, Lagos</span></span><span class="badge">Go</span></footer>
+      </figure>
+      <figure class="card quote md-4" data-reveal style="--d:2">
+        <span class="quote__mark" aria-hidden="true">“</span>
+        <blockquote>In my last interview I walked through my merge implementation straight from my own repository. That one project carried the whole systems round.</blockquote>
+        <footer><span class="avatar avatar--c" aria-hidden="true">LF</span><span><cite>Lena Fischer</cite><span>Software engineer, Berlin</span></span><span class="badge">Rust</span></footer>
+      </figure>
+    </div>
+    <div class="hub" data-reveal>
+      <div class="grid grid--wide">
+        <div class="lg-5">
+          <h3>Build alongside 48,000 developers</h3>
+          <p>Stage-by-stage discussion, weekly code reviews and a showcase of finished tools.</p>
+          <div class="hub__stats">
+            <div><strong>12,400</strong><span>Discord members</span></div>
+            <div><strong>310</strong><span>code reviews / week</span></div>
+            <div><strong>6,900</strong><span>projects shipped</span></div>
+          </div>
+          <a class="btn" href="#get-started"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Join the community</a>
+        </div>
+        <div class="lg-7">
+          <div class="feed">
+            <div class="feed__head"><i aria-hidden="true"></i>Recently shipped</div>
+            <ul>
+              <li><span class="avatar avatar--sm avatar--b" aria-hidden="true">TK</span><div><b>tomasz_k</b> finished Build Your Own Git<small>Stage 09 · merge — Rust</small></div><time>2h ago</time></li>
+              <li><span class="avatar avatar--sm" aria-hidden="true">AN</span><div><b>aiko.n</b> passed all tests on Build Your Own Shell<small>Stage 06 · pipes — Go</small></div><time>5h ago</time></li>
+              <li><span class="avatar avatar--sm avatar--c" aria-hidden="true">DS</span><div><b>dsantos</b> published a write-up: “What the index actually stores”<small>Stage 04 · add &amp; index — Python</small></div><time>1d ago</time></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FAQ ============================ -->
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="container grid grid--wide">
+    <div class="faq-aside lg-4" data-reveal>
+      <p class="eyebrow">FAQ</p>
+      <h2 id="faq-title">Questions, answered</h2>
+      <p>Still unsure whether you're ready? <a href="#playground">Try the live terminal</a> — if those commands make sense, you are.</p>
+    </div>
+    <div class="faq lg-8" id="faqList" data-reveal style="--d:1">
+      <div class="faq__item is-open">
+        <h3><button class="faq__btn" type="button" id="faq-b1" aria-expanded="true" aria-controls="faq-p1">Do I need prior programming experience?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="faq__panel" id="faq-p1" role="region" aria-labelledby="faq-b1"><div><p>For the Git project you should be comfortable with variables, loops and functions in one language. Newer than that? Start with Programming from First Principles, which leads straight into it.</p></div></div>
+      </div>
+      <div class="faq__item">
+        <h3><button class="faq__btn" type="button" id="faq-b2" aria-expanded="false" aria-controls="faq-p2">Which languages can I use?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="faq__panel" id="faq-p2" role="region" aria-labelledby="faq-b2"><div><p>Python, Go, Rust and TypeScript have full test support for every stage. You work locally in your own editor and can choose a different language for each project.</p></div></div>
+      </div>
+      <div class="faq__item">
+        <h3><button class="faq__btn" type="button" id="faq-b3" aria-expanded="false" aria-controls="faq-p3">How is this different from a video course?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="faq__panel" id="faq-p3" role="region" aria-labelledby="faq-b3"><div><p>There's nothing to follow along with. Each stage gives you a short spec, the concept behind it and an automated test suite. You write every line, and the tests tell you when it works.</p></div></div>
+      </div>
+      <div class="faq__item">
+        <h3><button class="faq__btn" type="button" id="faq-b4" aria-expanded="false" aria-controls="faq-p4">What happens when I get stuck?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="faq__panel" id="faq-p4" role="region" aria-labelledby="faq-b4"><div><p>Every stage has graded hints that go from a gentle nudge to a full walkthrough, plus a community thread for that exact stage. Most questions get a reply within a few hours.</p></div></div>
+      </div>
+      <div class="faq__item">
+        <h3><button class="faq__btn" type="button" id="faq-b5" aria-expanded="false" aria-controls="faq-p5">Will my Git clone work with real Git?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="faq__panel" id="faq-p5" role="region" aria-labelledby="faq-b5"><div><p>Yes. You implement the same on-disk object format, so real Git can read the repositories your tool creates. One of the final tests checks exactly that.</p></div></div>
+      </div>
+      <div class="faq__item">
+        <h3><button class="faq__btn" type="button" id="faq-b6" aria-expanded="false" aria-controls="faq-p6">What does it cost?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="faq__panel" id="faq-p6" role="region" aria-labelledby="faq-b6"><div><p>The first three stages of every project are free, with no card required. Full access is a flat membership you can cancel any time, with a discount for students.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FINAL CTA ============================ -->
+<section class="section" id="get-started" aria-labelledby="cta-title" style="padding-block:0">
+  <div class="container">
+    <div class="cta" data-reveal>
+      <span class="cta__cmd" aria-hidden="true"><b>$</b> mygit init<span class="cursor"></span></span>
+      <h2 id="cta-title">Your first commit is one command away.</h2>
+      <p>Create a free account and finish Stage 1 of Build Your Own Git in about twenty minutes.</p>
+      <!-- Front-end demo form: connect the submit handler to your signup endpoint to go live. -->
+      <form class="cta-form" id="ctaForm" novalidate>
+        <div class="field">
+          <label class="sr-only" for="ctaEmail">Email address</label>
+          <div class="cta-form__row">
+            <input class="input" id="ctaEmail" name="email" type="email" placeholder="you@example.com" autocomplete="email" aria-describedby="ctaEmailErr">
+            <button class="btn btn--primary btn--lg" type="submit">Start Building Now</button>
+          </div>
+          <p class="field__error" id="ctaEmailErr" role="alert" hidden></p>
+          <p class="field__ok" id="ctaOk" role="status" hidden></p>
+        </div>
+      </form>
+      <ul class="cta__note">
+        <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Free to start</li>
+        <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>No credit card</li>
+        <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Cancel any time</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a class="logo" href="#top" aria-label="Hewn — back to top">
+          <svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="#0B0F14" stroke="#273444" stroke-width="1.5"/><path d="M10 9v14M10 16h8a4 4 0 0 0 4-4V9" fill="none" stroke="#35E0C1" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="22" r="2" fill="#60A5FA"/></svg>
+          <span>hewn<span style="color:var(--c-teal)" aria-hidden="true">_</span></span>
+        </a>
+        <p>Learn programming by building real software from scratch — one tested stage at a time.</p>
+        <div class="social">
+          <a class="icon-btn" href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="Hewn on GitHub"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-github"/></svg></a>
+          <a class="icon-btn" href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="Hewn on X"><svg class="icon icon--fill icon--sm" aria-hidden="true"><use href="#i-x"/></svg></a>
+          <a class="icon-btn" href="https://discord.com/" target="_blank" rel="noopener noreferrer" aria-label="Hewn on Discord"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></a>
+          <a class="icon-btn" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="Hewn on YouTube"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></a>
+        </div>
+      </div>
+      <nav class="footer__col" aria-label="Platform">
+        <h3>Platform</h3>
+        <ul>
+          <li><a href="#explore">Explore</a></li>
+          <li><a href="#paths">Learning Paths</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#get-started">Get Started</a></li>
+        </ul>
+      </nav>
+      <nav class="footer__col" aria-label="Resources">
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="#playground">Live terminal</a></li>
+          <li><a href="#outcomes">Skills &amp; outcomes</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><button type="button" data-open-signin>Sign In</button></li>
+        </ul>
+      </nav>
+      <nav class="footer__col" aria-label="Community">
+        <h3>Community</h3>
+        <ul>
+          <li><a href="#community">Learner stories</a></li>
+          <li><a href="#community">Recently shipped</a></li>
+          <li><a href="https://discord.com/" target="_blank" rel="noopener noreferrer">Discord</a></li>
+          <li><a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer__bottom">
+      <p>© <span id="year">2026</span> Hewn Learning. Developed by Zannatul.</p>
+      <p><code>git commit -m "keep building"</code></p>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================ SIGN-IN MODAL ============================ -->
+<dialog class="modal" id="signin" aria-labelledby="signinTitle">
+  <form class="modal__body" id="signinForm" novalidate>
+    <button class="icon-btn modal__close" type="button" data-close-signin aria-label="Close sign in"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <h2 id="signinTitle">Welcome back</h2>
+    <p class="modal__sub">Pick up where your last commit left off.</p>
+    <div class="field">
+      <label class="field__label" for="siEmail">Email</label>
+      <input class="input" id="siEmail" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="siEmailErr">
+      <p class="field__error" id="siEmailErr" role="alert" hidden></p>
+    </div>
+    <div class="field">
+      <label class="field__label" for="siPass">Password</label>
+      <input class="input" id="siPass" type="password" autocomplete="current-password" placeholder="At least 8 characters" aria-describedby="siPassErr">
+      <p class="field__error" id="siPassErr" role="alert" hidden></p>
+    </div>
+    <button class="btn btn--primary btn--block" type="submit">Sign In</button>
+    <div class="modal__or">or</div>
+    <button class="btn btn--block" type="button" disabled>Single sign-on — coming soon</button>
+    <p class="form-note" id="signinNote" role="status"></p>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  /* ---------- Syntax highlighting (tiny Python tokenizer) ---------- */
+  var TOKEN_RE = /(#.*$)|(f?"(?:\\.|[^"\\])*"|f?'(?:\\.|[^'\\])*')|\b(def|return|for|in|if|while|import|from|not|and|or|None|True|False|class|with|as|else|elif)\b|\b(\d+)\b|([A-Za-z_]\w*)(?=\()/g;
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function highlightLine(src) {
+    var out = '', last = 0;
+    src.replace(TOKEN_RE, function (m, c, s, k, n, f, off) {
+      out += esc(src.slice(last, off));
+      out += '<span class="tok-' + (c ? 'c' : s ? 's' : k ? 'k' : n ? 'n' : 'f') + '">' + esc(m) + '</span>';
+      last = off + m.length;
+      return m;
+    });
+    return out + esc(src.slice(last));
+  }
+  function renderCode(el, src) {
+    var hl = (el.dataset.hl || '').split(',').map(Number);
+    el.innerHTML = src.split('\n').map(function (line, i) {
+      return '<span class="line' + (hl.indexOf(i + 1) > -1 ? ' is-hl' : '') + '">' + highlightLine(line) + '</span>';
+    }).join('');
+  }
+  $$('code[data-lang]').forEach(function (el) { renderCode(el, el.textContent); });
+
+  /* ---------- Header: scroll state + mobile nav ---------- */
+  var header = $('#siteHeader'), nav = $('#siteNav'), toggle = $('#navToggle');
+  function onScroll() { header.classList.toggle('is-scrolled', window.scrollY > 8); }
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  function setNav(open) {
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  toggle.addEventListener('click', function () { setNav(toggle.getAttribute('aria-expanded') !== 'true'); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) { setNav(false); toggle.focus(); }
+  });
+  document.addEventListener('click', function (e) {
+    if (nav.classList.contains('is-open') && !header.contains(e.target)) setNav(false);
+  });
+  window.addEventListener('resize', function () { if (window.innerWidth >= 960) setNav(false); });
+
+  /* ---------- In-page navigation (works inside iframes too) ---------- */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    var target = id && id !== 'top' ? document.getElementById(id) : null;
+    if (id && id !== 'top' && !target) return;
+    e.preventDefault();
+    setNav(false);
+    var behavior = reduceMotion ? 'auto' : 'smooth';
+    if (target) {
+      target.scrollIntoView({ behavior: behavior, block: 'start' });
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    } else {
+      window.scrollTo({ top: 0, behavior: behavior });
+    }
+    try { history.replaceState(null, '', target ? '#' + id : location.pathname + location.search); } catch (_) {}
+  });
+
+  /* ---------- Scroll spy ---------- */
+  var navLinks = $$('.nav-link');
+  if ('IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var link = navLinks.filter(function (l) { return l.getAttribute('href') === '#' + en.target.id; })[0];
+        if (!link) return;
+        if (en.isIntersecting) {
+          navLinks.forEach(function (l) { l.classList.remove('is-active'); l.removeAttribute('aria-current'); });
+          link.classList.add('is-active'); link.setAttribute('aria-current', 'true');
+        } else if (link.classList.contains('is-active')) {
+          link.classList.remove('is-active'); link.removeAttribute('aria-current');
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    navLinks.forEach(function (l) { var s = $(l.getAttribute('href')); if (s) spy.observe(s); });
+  }
+
+  /* ---------- Reveal on scroll + counters ---------- */
+  function animateCount(el) {
+    var end = parseFloat(el.dataset.count), dec = parseInt(el.dataset.decimals || '0', 10), suf = el.dataset.suffix || '';
+    var fmt = function (v) { return v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf; };
+    if (reduceMotion) { el.textContent = fmt(end); return; }
+    var t0 = null, dur = 1400;
+    function tick(t) {
+      if (t0 === null) t0 = t;
+      var p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(end * e);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  var reveals = $$('[data-reveal]'), counters = $$('[data-count]');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        if (en.target.hasAttribute('data-count')) animateCount(en.target);
+        else en.target.classList.add('is-visible');
+        io.unobserve(en.target);
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    reveals.concat(counters).forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('is-visible'); });
+  }
+
+  /* ---------- Card spotlight ---------- */
+  $$('.card--interactive').forEach(function (c) {
+    c.addEventListener('pointermove', function (e) {
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  /* ---------- Hero terminal (typed loop) ---------- */
+  var heroTerm = $('#heroTerm');
+  if (heroTerm) {
+    var heroCard = $('#heroProgress'), heroChip = $('#heroChip');
+    var script = [
+      { cmd: 'mygit init', out: [['Initialized empty repository in .mygit/', 'is-muted']] },
+      { cmd: 'mygit add objects.py', out: [] },
+      { cmd: 'mygit commit -m "Write blob objects"', out: [['[main 9c1e2b7] Write blob objects', 'is-ok'], [' 1 file changed, 15 insertions(+)', 'is-muted']] },
+      { cmd: 'hewn test --stage 4', out: [['✓ hash matches git hash-object', 'is-ok'], ['✓ objects are zlib-compressed', 'is-ok'], ['12 passed · stage 4 complete', '']], done: true }
+    ];
+    var setHeroProgress = function (done) {
+      $('.progress__fill', heroCard).style.setProperty('--v', done ? '44%' : '33%');
+      $('[data-pct]', heroCard).textContent = done ? '44%' : '33%';
+      heroChip.lastElementChild.textContent = done ? '12 / 12 tests' : '11 / 12 tests';
+    };
+    var addLine = function (text, cls) {
+      var d = document.createElement('div'); d.className = 'term__line ' + (cls || ''); d.textContent = text;
+      heroTerm.appendChild(d); heroTerm.scrollTop = heroTerm.scrollHeight; return d;
+    };
+    var promptLine = function () {
+      var d = addLine('', ''), p = document.createElement('span'), c = document.createElement('span'), cur = document.createElement('span');
+      p.className = 'term__prompt'; p.textContent = '$ '; c.className = 'term__cmd'; cur.className = 'cursor';
+      d.append(p, c, cur); return { cmd: c, cur: cur };
+    };
+    if (reduceMotion) {
+      script.forEach(function (s) { var l = promptLine(); l.cmd.textContent = s.cmd; l.cur.remove(); s.out.forEach(function (o) { addLine(o[0], o[1]); }); });
+      setHeroProgress(true);
+    } else {
+      var heroVisible = true;
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { heroVisible = en[0].isIntersecting; }).observe(heroTerm);
+      var whenVisible = function () { return new Promise(function (r) { (function chk() { (heroVisible && !document.hidden) ? r() : setTimeout(chk, 400); })(); }); };
+      (async function loop() {
+        while (true) {
+          heroTerm.textContent = ''; setHeroProgress(false);
+          for (var i = 0; i < script.length; i++) {
+            await whenVisible();
+            var s = script[i], line = promptLine();
+            await sleep(500);
+            for (var j = 0; j < s.cmd.length; j++) { line.cmd.textContent += s.cmd[j]; await sleep(28 + Math.random() * 40); }
+            await sleep(280); line.cur.remove();
+            for (var k = 0; k < s.out.length; k++) { addLine(s.out[k][0], s.out[k][1]); await sleep(140); }
+            if (s.done) setHeroProgress(true);
+          }
+          var idle = promptLine(); await sleep(5200); idle.cur.remove();
+        }
+      })();
+    }
+  }
+
+  /* ---------- Learning path filters ---------- */
+  var filterBtns = $$('[data-filter]'), cards = $$('#pathGrid [data-category]'), filterStatus = $('#filterStatus');
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var f = btn.dataset.filter, shown = 0;
+      filterBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+      cards.forEach(function (c) {
+        var show = f === 'all' || c.dataset.category === f;
+        c.hidden = !show; if (show) shown++;
+      });
+      filterStatus.textContent = 'Showing ' + shown + ' of ' + cards.length + ' projects';
+    });
+  });
+
+  /* ---------- Code preview tabs ---------- */
+  var SNIPPETS = {
+    init: { cmd: 'mygit init', stage: 'Stage 1', code: String.raw`def init(path="."):
+    """Create an empty repository."""
+    root = Path(path) / ".mygit"
+    for d in ("objects", "refs/heads"):
+        (root / d).mkdir(parents=True)
+    head = root / "HEAD"
+    head.write_text("ref: refs/heads/main\n")
+    print(f"Initialized empty repository in {root}")` },
+    objects: { cmd: 'mygit hash-object', stage: 'Stage 2', code: String.raw`def hash_object(data, kind="blob"):
+    # header + content, exactly like Git
+    header = f"{kind} {len(data)}\0".encode()
+    store = header + data
+    oid = hashlib.sha1(store).hexdigest()
+    path = OBJECTS / oid[:2] / oid[2:]
+    path.parent.mkdir(exist_ok=True)
+    path.write_bytes(zlib.compress(store))
+    return oid` },
+    index: { cmd: 'mygit add', stage: 'Stage 4', code: String.raw`def add(paths):
+    """Stage files for the next commit."""
+    index = read_index()
+    for path in paths:
+        data = Path(path).read_bytes()
+        # store the blob, remember its id
+        index[path] = hash_object(data)
+    write_index(index)` },
+    commit: { cmd: 'mygit commit', stage: 'Stage 6', code: String.raw`def commit(message):
+    tree = write_tree(read_index())
+    parent = resolve_ref("HEAD")
+    lines = [f"tree {tree}"]
+    if parent:
+        lines.append(f"parent {parent}")
+    lines += [f"author {author()}", "", message]
+    body = "\n".join(lines).encode()
+    oid = hash_object(body, "commit")
+    update_ref("HEAD", oid)
+    return oid` },
+    log: { cmd: 'mygit log', stage: 'Stage 6', code: String.raw`def log():
+    """Walk parent pointers from HEAD."""
+    oid = resolve_ref("HEAD")
+    while oid:
+        commit = read_commit(oid)
+        print(f"commit {oid}")
+        print(f"    {commit.message}")
+        oid = commit.parent` }
+  };
+  var tabs = $$('#codeTabs [role="tab"]'), codeView = $('#codeView'), codePanel = $('#codePanel'), codeCap = $('#codeCap'), currentSnippet = 'init';
+  function showSnippet(key, focusTab) {
+    var s = SNIPPETS[key]; if (!s) return;
+    currentSnippet = key;
+    tabs.forEach(function (t) {
+      var on = t.dataset.snippet === key;
+      t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+      if (on) {
+        codePanel.setAttribute('aria-labelledby', t.id);
+        if (focusTab) t.focus();
+        var list = t.parentElement;
+        if (list.scrollWidth > list.clientWidth) list.scrollLeft = t.offsetLeft - list.offsetLeft - 16;
+      }
+    });
+    renderCode(codeView, s.code);
+    codePanel.scrollLeft = 0;
+    codeCap.innerHTML = 'The code behind <code>' + s.cmd + '</code>. You\u2019ll write this in ' + s.stage + '.';
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { showSnippet(t.dataset.snippet); });
+    t.addEventListener('keydown', function (e) {
+      var dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!dir) return;
+      e.preventDefault();
+      showSnippet(tabs[(i + dir + tabs.length) % tabs.length].dataset.snippet, true);
+    });
+  });
+  var copyBtn = $('#copyCode');
+  copyBtn.addEventListener('click', function () {
+    var done = function (ok) {
+      copyBtn.setAttribute('aria-label', ok ? 'Copied' : 'Copy unavailable');
+      copyBtn.style.color = ok ? 'var(--c-teal)' : 'var(--c-danger)';
+      setTimeout(function () { copyBtn.setAttribute('aria-label', 'Copy code'); copyBtn.style.color = ''; }, 1600);
+    };
+    try { navigator.clipboard.writeText(SNIPPETS[currentSnippet].code).then(function () { done(true); }, function () { done(false); }); }
+    catch (_) { done(false); }
+  });
+
+  /* ---------- Interactive terminal: a tiny simulated mygit ---------- */
+  var out = $('#termOut'), termForm = $('#termForm'), termInput = $('#termInput'), promptEl = $('#termPrompt');
+  var FILES = { 'README.md': '# demo\n', 'main.py': 'print("hello")\n', 'utils.py': 'def add(a, b):\n    return a + b\n' };
+  var repo = { init: false, branch: 'main', heads: {}, staged: [], tracked: [], commits: {} };
+  var history_ = [], histPos = 0, missionDone = {};
+
+  // Visual stand-in for SHA-1 (deterministic 40 hex chars; not cryptographic).
+  function fakeSha(str) {
+    var h1 = 0x811c9dc5, h2 = 0x1b873593, res = '';
+    for (var r = 0; r < 5; r++) {
+      for (var i = 0; i < str.length; i++) {
+        h1 = Math.imul(h1 ^ str.charCodeAt(i), 16777619);
+        h2 = Math.imul(h2 ^ h1, 0x85ebca6b) + r;
+      }
+      res += (h1 >>> 0).toString(16).padStart(8, '0');
+      h1 ^= h2;
+    }
+    return res;
+  }
+  function promptText() { return '~/demo' + (repo.init ? ' (' + repo.branch + ')' : '') + ' $'; }
+  function print(text, cls) {
+    var d = document.createElement('div'); d.className = 'term__line' + (cls ? ' ' + cls : ''); d.textContent = text; out.appendChild(d);
+  }
+  function echo(cmd) {
+    var d = document.createElement('div'), p = document.createElement('span'), c = document.createElement('span');
+    d.className = 'term__line'; p.className = 'term__prompt'; p.textContent = promptText() + ' '; c.className = 'term__cmd'; c.textContent = cmd;
+    d.append(p, c); out.appendChild(d);
+  }
+  function mark(step) {
+    if (missionDone[step]) return;
+    missionDone[step] = true;
+    var li = $('#missionList [data-step="' + step + '"]'); if (li) li.classList.add('is-done');
+    var n = Object.keys(missionDone).length, bar = $('#missionBar');
+    $('#missionCount').textContent = n + ' / 4';
+    bar.setAttribute('aria-valuenow', n);
+    $('.progress__fill', bar).style.setProperty('--v', (n * 25) + '%');
+    if (n === 4) { $('#missionDone').hidden = false; print(''); print('✓ Walkthrough complete — you just ran stages 1 to 6 of the real project.', 'is-ok'); }
+  }
+  function git(sub, rest) {
+    if (!sub) { print('usage: mygit <command> [<args>]   (try: help)', 'is-muted'); return; }
+    if (sub === 'init') {
+      print((repo.init ? 'Reinitialized existing' : 'Initialized empty') + ' repository in ~/demo/.mygit/', repo.init ? 'is-muted' : 'is-ok');
+      repo.init = true; mark('init'); showSnippet('init'); return;
+    }
+    if (!repo.init) { print('fatal: not a mygit repository (run "mygit init" first)', 'is-err'); return; }
+    var head = repo.heads[repo.branch];
+    switch (sub) {
+      case 'status': {
+        print('On branch ' + repo.branch);
+        if (!head) { print(''); print('No commits yet'); print(''); }
+        var untracked = Object.keys(FILES).filter(function (f) { return repo.staged.indexOf(f) < 0 && repo.tracked.indexOf(f) < 0; });
+        if (repo.staged.length) { print('Changes to be committed:'); repo.staged.forEach(function (f) { print('    new file:   ' + f, 'is-ok'); }); }
+        if (untracked.length) { print('Untracked files:'); untracked.forEach(function (f) { print('    ' + f, 'is-err'); }); }
+        if (!repo.staged.length && !untracked.length) print('nothing to commit, working tree clean');
+        break;
+      }
+      case 'add': {
+        if (!rest.length) { print('Nothing specified, nothing added. Try: mygit add main.py', 'is-warn'); return; }
+        var targets = (rest.indexOf('.') > -1 || rest.indexOf('-A') > -1) ? Object.keys(FILES) : rest;
+        for (var i = 0; i < targets.length; i++) {
+          if (!Object.prototype.hasOwnProperty.call(FILES, targets[i])) { print("fatal: pathspec '" + targets[i] + "' did not match any files", 'is-err'); return; }
+        }
+        targets.forEach(function (f) {
+          if (repo.tracked.indexOf(f) > -1 || repo.staged.indexOf(f) > -1) return;
+          repo.staged.push(f);
+          print('staged ' + f + '  →  blob ' + fakeSha('blob' + FILES[f]).slice(0, 7), 'is-muted');
+        });
+        mark('add'); showSnippet('index');
+        break;
+      }
+      case 'commit': {
+        if (!repo.staged.length) { print('nothing to commit (use "mygit add <file>" to stage changes)', 'is-warn'); return; }
+        var mi = rest.indexOf('-m'), msg = mi > -1 ? rest[mi + 1] : '';
+        if (!msg) { print('error: a message is required — try: mygit commit -m "First commit"', 'is-err'); return; }
+        var n = repo.staged.length, id = fakeSha('commit' + msg + head + Object.keys(repo.commits).length);
+        repo.commits[id] = { msg: msg, parent: head || null };
+        repo.heads[repo.branch] = id;
+        repo.tracked = repo.tracked.concat(repo.staged); repo.staged = [];
+        print('[' + repo.branch + ' ' + (head ? '' : '(root-commit) ') + id.slice(0, 7) + '] ' + msg, 'is-ok');
+        print(' ' + n + ' file' + (n > 1 ? 's' : '') + ' changed');
+        mark('commit'); showSnippet('commit');
+        break;
+      }
+      case 'log': {
+        if (!head) { print("fatal: your current branch '" + repo.branch + "' does not have any commits yet", 'is-err'); return; }
+        var cur = head, first = true;
+        while (cur) {
+          var c = repo.commits[cur];
+          print('commit ' + cur + (first ? '  (HEAD -> ' + repo.branch + ')' : ''), 'is-warn');
+          print('Author: you <you@example.com>'); print(''); print('    ' + c.msg); print('');
+          cur = c.parent; first = false;
+        }
+        mark('log'); showSnippet('log');
+        break;
+      }
+      case 'branch': {
+        var name = rest[0];
+        if (!name) {
+          var names = Object.keys(repo.heads); if (names.indexOf(repo.branch) < 0) names.push(repo.branch);
+          names.sort().forEach(function (b) { print((b === repo.branch ? '* ' : '  ') + b, b === repo.branch ? 'is-ok' : ''); });
+        } else if (!head) { print("fatal: not a valid object name: '" + repo.branch + "' (commit something first)", 'is-err'); }
+        else if (Object.prototype.hasOwnProperty.call(repo.heads, name)) { print("fatal: a branch named '" + name + "' already exists", 'is-err'); }
+        else { repo.heads[name] = head; print("created branch '" + name + "' at " + head.slice(0, 7), 'is-muted'); }
+        break;
+      }
+      case 'checkout': case 'switch': {
+        var b = rest[0];
+        if (!b) { print('usage: mygit ' + sub + ' <branch>', 'is-muted'); }
+        else if (!Object.prototype.hasOwnProperty.call(repo.heads, b)) { print("error: pathspec '" + b + "' did not match any branch", 'is-err'); }
+        else { repo.branch = b; print("Switched to branch '" + b + "'"); }
+        break;
+      }
+      case 'hash-object': {
+        var f = rest[0];
+        if (!f || !Object.prototype.hasOwnProperty.call(FILES, f)) { print('usage: mygit hash-object <file>   (files: ' + Object.keys(FILES).join(', ') + ')', 'is-muted'); }
+        else { print(fakeSha('blob' + FILES[f])); showSnippet('objects'); }
+        break;
+      }
+      default:
+        print("mygit: '" + sub + "' is not a mygit command. See 'help'.", 'is-err');
+    }
+  }
+  function exec(raw) {
+    var line = raw.trim();
+    echo(line);
+    if (line) {
+      history_.push(line); histPos = history_.length;
+      var args = (line.match(/"[^"]*"|'[^']*'|\S+/g) || []).map(function (s) { return s.replace(/^(["'])(.*)\1$/, '$2'); });
+      var bin = args[0];
+      if (bin === 'clear') { out.textContent = ''; }
+      else if (bin === 'help') {
+        [['mygit init', 'create an empty repository'], ['mygit status', 'show staged and untracked files'], ['mygit add <file|.>', 'stage files'], ['mygit commit -m "msg"', 'record a snapshot'], ['mygit log', 'show commit history'], ['mygit branch [name]', 'list or create branches'], ['mygit switch <name>', 'change branch'], ['mygit hash-object <file>', 'print a blob id'], ['ls · clear', 'list files · clear the screen']]
+          .forEach(function (r) { print('  ' + r[0].padEnd(26) + r[1], 'is-muted'); });
+      }
+      else if (bin === 'ls') { print(Object.keys(FILES).join('   ') + (repo.init ? '   .mygit/' : '')); }
+      else if (bin === 'mygit' || bin === 'git') { git(args[1], args.slice(2)); }
+      else { print('zsh: command not found: ' + bin, 'is-err'); }
+    }
+    promptEl.textContent = promptText();
+    out.scrollTop = out.scrollHeight;
+  }
+  termForm.addEventListener('submit', function (e) { e.preventDefault(); exec(termInput.value); termInput.value = ''; });
+  termInput.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowUp' && history_.length) { e.preventDefault(); histPos = Math.max(0, histPos - 1); termInput.value = history_[histPos]; }
+    else if (e.key === 'ArrowDown' && history_.length) { e.preventDefault(); histPos = Math.min(history_.length, histPos + 1); termInput.value = history_[histPos] || ''; }
+  });
+  out.addEventListener('click', function () { if (!String(window.getSelection())) termInput.focus({ preventScroll: true }); });
+  $$('[data-cmd]').forEach(function (b) { b.addEventListener('click', function () { exec(b.dataset.cmd); }); });
+
+  /* ---------- FAQ accordion ---------- */
+  var faqItems = $$('#faqList .faq__item');
+  faqItems.forEach(function (item) {
+    var btn = $('.faq__btn', item);
+    btn.addEventListener('click', function () {
+      var open = !item.classList.contains('is-open');
+      faqItems.forEach(function (it) { it.classList.remove('is-open'); $('.faq__btn', it).setAttribute('aria-expanded', 'false'); });
+      if (open) { item.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); }
+    });
+  });
+
+  /* ---------- Form helpers ---------- */
+  function setError(input, msg) {
+    var err = $('.field__error', input.closest('.field'));
+    if (msg) { input.setAttribute('aria-invalid', 'true'); err.textContent = msg; err.hidden = false; }
+    else { input.removeAttribute('aria-invalid'); err.textContent = ''; err.hidden = true; }
+    return !msg;
+  }
+  function checkEmail(input) {
+    var v = input.value.trim();
+    return setError(input, !v ? 'Enter your email address.' : !EMAIL_RE.test(v) ? 'That doesn\u2019t look like a valid email — check for typos.' : '');
+  }
+
+  /* ---------- CTA form (front-end demo: wire to your signup endpoint) ---------- */
+  var ctaForm = $('#ctaForm'), ctaEmail = $('#ctaEmail'), ctaOk = $('#ctaOk');
+  ctaForm.addEventListener('submit', function (e) {
+    e.preventDefault(); ctaOk.hidden = true;
+    if (!checkEmail(ctaEmail)) { ctaEmail.focus(); return; }
+    ctaOk.textContent = '✓ ' + ctaEmail.value.trim() + ' looks good. This is a demo, so nothing was sent.';
+    ctaOk.hidden = false; ctaForm.reset();
+  });
+  ctaEmail.addEventListener('input', function () { if (ctaEmail.hasAttribute('aria-invalid')) checkEmail(ctaEmail); ctaOk.hidden = true; });
+
+  /* ---------- Sign-in modal ---------- */
+  var modal = $('#signin'), siForm = $('#signinForm'), siEmail = $('#siEmail'), siPass = $('#siPass'), siNote = $('#signinNote'), lastFocus = null;
+  function checkPass() { return setError(siPass, siPass.value.length < 8 ? 'Password must be at least 8 characters.' : ''); }
+  $$('[data-open-signin]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      lastFocus = b; setNav(false); siNote.textContent = '';
+      if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
+      siEmail.focus();
+    });
+  });
+  function closeModal() { if (typeof modal.close === 'function') modal.close(); else modal.removeAttribute('open'); }
+  $('[data-close-signin]').addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  modal.addEventListener('close', function () { if (lastFocus) lastFocus.focus(); });
+  siForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var okE = checkEmail(siEmail), okP = checkPass();
+    if (!okE) { siEmail.focus(); return; }
+    if (!okP) { siPass.focus(); return; }
+    siNote.textContent = 'Demo only — sign-in isn\u2019t connected to a server.';
+  });
+  siEmail.addEventListener('input', function () { if (siEmail.hasAttribute('aria-invalid')) checkEmail(siEmail); });
+  siPass.addEventListener('input', function () { if (siPass.hasAttribute('aria-invalid')) checkPass(); });
+
+  /* ---------- Footer year ---------- */
+  $('#year').textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
